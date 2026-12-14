@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#070b14" />
+  <title>台美股晨間研究早報｜2026/12/15</title>
+  <style>
+    :root {
+      --bg-base: #070b14;
+      --bg-surface: #0e1526;
+      --bg-card: #121b2f;
+      --bg-card-hover: #17233c;
+      --bg-elevated: #192540;
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(56, 189, 248, 0.28);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.12);
+      /* 嚴格遵守台股「紅漲綠跌」 */
+      --up: #ff4d6d;
+      --up-bg: rgba(255, 77, 109, 0.14);
+      --up-border: rgba(255, 77, 109, 0.32);
+      --down: #10b981;
+      --down-bg: rgba(16, 185, 129, 0.14);
+      --down-border: rgba(16, 185, 129, 0.32);
+      --flat: #94a3b8;
+      --flat-bg: rgba(148, 163, 184, 0.12);
+      --warn: #f59e0b;
+      --warn-bg: rgba(245, 158, 11, 0.13);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-card: 0 8px 24px rgba(2, 6, 23, 0.45);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(ellipse 80% 45% at 50% -10%, rgba(56, 189, 248, 0.10), transparent),
+        radial-gradient(ellipse 50% 35% at 100% 20%, rgba(255, 77, 109, 0.05), transparent);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      font-size: 15px;
+      line-height: 1.65;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
+    }
+
+    /* Sticky Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(7, 11, 20, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--border-strong);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .meta-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      flex-wrap: wrap;
+    }
+
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border);
+      padding: 3px 10px;
+      border-radius: 999px;
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    /* Quick Nav for one-handed mobile thumb scrolling */
+    .quick-nav {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 16px 10px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .quick-nav::-webkit-scrollbar { display: none; }
+
+    .quick-nav a {
+      flex: 0 0 auto;
+      text-decoration: none;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(18, 27, 47, 0.85);
+      border: 1px solid var(--border);
+      transition: all 0.18s ease;
+    }
+
+    .quick-nav a:hover,
+    .quick-nav a.active {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+      background: var(--accent-soft);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 18px 14px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    /* Executive Summary Strip */
+    .tldr-banner {
+      background: linear-gradient(135deg, rgba(18, 27, 47, 0.95), rgba(14, 21, 38, 0.95));
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .tldr-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tldr-label {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .legend-chip {
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot-up { color: var(--up); font-weight: 700; }
+    .dot-down { color: var(--down); font-weight: 700; }
+
+    .tldr-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 15px;
+      color: var(--text-primary);
+    }
+
+    .tldr-list li strong {
+      color: #ffffff;
+    }
+
+    /* Section Header */
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-title::before {
+      content: "";
+      display: inline-block;
+      width: 4px;
+      height: 18px;
+      border-radius: 4px;
+      background: var(--accent);
+    }
+
+    .section-note {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    /* 7 Core Quotes Grid: Mobile 2-column compact, Desktop multi-column */
+    .quotes-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .quote-card {
+      position: relative;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 12px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+      min-width: 0;
+    }
+
+    .quote-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+
+    .quote-card.is-up { border-top: 2px solid var(--up); }
+    .quote-card.is-down { border-top: 2px solid var(--down); }
+    .quote-card.is-flat { border-top: 2px solid var(--flat); }
+
+    /* On mobile 2-col grid, make the 1st card (TWII) span full width so 7 cards balance evenly (1 + 2 + 2 + 2) */
+    .quote-card.span-mobile {
+      grid-column: 1 / -1;
+    }
+
+    .q-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .q-name-wrap {
+      min-width: 0;
+    }
+
+    .q-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: #f8fafc;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .q-code {
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .q-market-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .badge-tw {
+      background: rgba(56, 189, 248, 0.12);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+
+    .badge-us {
+      background: rgba(168, 85, 247, 0.14);
+      color: #d8b4fe;
+      border: 1px solid rgba(168, 85, 247, 0.28);
+    }
+
+    .q-price-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px 8px;
+    }
+
+    .q-price {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+      line-height: 1.15;
+    }
+
+    .q-change {
+      font-size: 13px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .is-up .q-change {
+      color: var(--up);
+      background: var(--up-bg);
+      border: 1px solid var(--up-border);
+    }
+
+    .is-down .q-change {
+      color: var(--down);
+      background: var(--down-bg);
+      border: 1px solid var(--down-border);
+    }
+
+    .is-flat .q-change {
+      color: var(--flat);
+      background: var(--flat-bg);
+    }
+
+    .q-ext {
+      font-size: 12px;
+      color: var(--text-secondary);
+      background: rgba(7, 11, 20, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 5px 8px;
+      line-height: 1.4;
+    }
+
+    .q-ext strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .q-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.14);
+      margin-top: auto;
+    }
+
+    .q-time {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tv-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      text-decoration: none;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .tv-link:hover {
+      background: rgba(56, 189, 248, 0.2);
+      color: #e0f2fe;
+    }
+
+    /* TradingView Widget Container */
+    .tv-widget-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .tv-widget-wrap {
+      width: 100%;
+      height: 410px;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    /* Macro Mini Strip */
+    .macro-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .macro-item {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .macro-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .macro-val {
+      font-size: 17px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .macro-chg {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .text-up { color: var(--up); }
+    .text-down { color: var(--down); }
+    .text-flat { color: var(--flat); }
+
+    /* Analysis Dashboard Cards */
+    .analysis-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-tag {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .bullet-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .bullet-list li {
+      position: relative;
+      padding-left: 14px;
+      font-size: 15px;
+      line-height: 1.68;
+      color: #e2e8f0;
+      word-break: break-word;
+    }
+
+    .bullet-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 10px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .bullet-list li strong {
+      color: #ffffff;
+    }
+
+    /* Support / Resistance Box */
+    .sr-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .sr-box {
+      background: rgba(7, 11, 20, 0.55);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .sr-box.support { border-left: 3px solid var(--up); }
+    .sr-box.resist { border-left: 3px solid var(--down); }
+    .sr-box.rotation { border-left: 3px solid var(--accent); }
+
+    .sr-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .sr-value {
+      font-size: 16px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+
+    .sr-desc {
+      margin: 0;
+      font-size: 15px;
+      color: #cbd5e1;
+      line-height: 1.55;
+    }
+
+    /* Institutional Flow Table */
+    .flow-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .flow-box {
+      background: rgba(7, 11, 20, 0.55);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    .flow-name {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .flow-num {
+      font-size: 16px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    /* 3 Watchlist Stock Cards */
+    .watch-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .watch-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.16s ease, transform 0.16s ease;
+    }
+
+    .watch-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+
+    .watch-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .watch-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: #ffffff;
+      margin: 0;
+    }
+
+    .watch-theme {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #7dd3fc;
+      background: var(--accent-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .watch-quote {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .watch-price {
+      font-size: 18px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .watch-pct {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .watch-reason {
+      margin: 0;
+      font-size: 15px;
+      color: #e2e8f0;
+      line-height: 1.65;
+    }
+
+    .watch-risk {
+      background: var(--warn-bg);
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      font-size: 14px;
+      color: #fde68a;
+      line-height: 1.55;
+    }
+
+    .watch-risk strong {
+      color: #fbbf24;
+    }
+
+    .watch-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.15);
+      margin-top: auto;
+    }
+
+    .watch-disclaimer-tag {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Calendar Strip */
+    .cal-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .cal-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: rgba(7, 11, 20, 0.55);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 15px;
+    }
+
+    .cal-date {
+      flex-shrink: 0;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--border-strong);
+      padding: 3px 8px;
+      border-radius: 6px;
+      min-width: 62px;
+      text-align: center;
+    }
+
+    footer {
+      margin-top: 8px;
+      padding: 18px 14px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* Tablet & Desktop Responsive Expansion */
+    @media (min-width: 768px) {
+      .container {
+        padding: 24px 24px 56px;
+        gap: 28px;
+      }
+      .quotes-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+      }
+      .quote-card.span-mobile {
+        grid-column: span 2;
+      }
+      .quote-card {
+        padding: 15px 16px 12px;
+      }
+      .q-price {
+        font-size: 24px;
+      }
+      .macro-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .analysis-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+      }
+      .sr-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .flow-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .watch-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+      }
+      .cal-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .tv-widget-wrap {
+        height: 460px;
+      }
+    }
+
+    @media (min-width: 1180px) {
+      .quotes-grid {
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+      }
+      .quote-card.span-mobile {
+        grid-column: span 1;
+      }
+      .q-price {
+        font-size: 21px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sticky Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <h1 class="brand-title">台美股晨間研究早報</h1>
+        <span class="brand-sub">AI Research Desk</span>
+      </div>
+      <div class="meta-bar tabular">
+        <span class="meta-pill">📅 2026/12/15（二）</span>
+        <span class="meta-pill">🕒 台灣更新 00:18 TST</span>
+      </div>
+    </div>
+    <nav class="quick-nav" aria-label="快速跳轉">
+      <a href="#quotes" class="active">核心報價</a>
+      <a href="#chart-widget">互動走勢</a>
+      <a href="#us-brief">美股動向</a>
+      <a href="#tw-review">台股回顧</a>
+      <a href="#outlook">09:00 推演</a>
+      <a href="#watchlist">重點觀察 3 檔</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- 3-Line Executive Summary -->
+    <section class="tldr-banner" aria-label="今日三行速覽">
+      <div class="tldr-header">
+        <span class="tldr-label">⚡ 今日早報重點速覽</span>
+        <span class="legend-chip">台股配色規範：<span class="dot-up">■ 紅漲</span> <span class="dot-down">■ 綠跌</span></span>
+      </div>
+      <ol class="tldr-list">
+        <li><strong>美股盤中穩步反彈：</strong>費半續揚 +1.06%、TSLA 強彈 +4.59%、NVDA 溫和回穩 +0.52%；市場屏息等待今晨盤後 <strong>Oracle (ORCL) 財報</strong>與今晚 11 月 PPI。</li>
+        <li><strong>台股險守 37K 關卡：</strong>12/14 盤中一度大漲 997 點後收斂，靠台積電尾盤灌進 4,679 張拉升至 2,050 元撐盤，外資終止連 6 賣回補 249.07 億元，惟期貨淨空單仍高。</li>
+        <li><strong>今日 09:00 觀察焦點：</strong>短線支撐看 36,800–37,000、壓力 37,500–37,800；資金輪動聚焦營收創高 AI 網通/ASIC（智邦、世芯-KY）與低油價受惠航空（長榮航）。</li>
+      </ol>
+    </section>
+
+    <!-- Section 1: 7 Core Quotes -->
+    <section id="quotes">
+      <div class="section-head">
+        <h2 class="section-title">核心 7 檔即時報價看板</h2>
+        <span class="section-note">台股為 12/14 收盤｜美股為 12/14 盤中即時（台灣時間 12/15 00:18，尚未進入盤後）</span>
+      </div>
+      <div id="quotes-grid" class="quotes-grid"></div>
+    </section>
+
+    <!-- Section 2: TradingView Symbol Overview Widget -->
+    <section id="chart-widget">
+      <div class="section-head">
+        <h2 class="section-title">美股核心標的即時走勢（TradingView）</h2>
+        <span class="section-note">可點擊上方標籤切換 AMEX:VOO / NASDAQ:TSLA / NASDAQ:NVDA</span>
+      </div>
+      <div class="tv-widget-card">
+        <div class="tv-widget-wrap">
+          <div class="tradingview-widget-container" style="height:100%;width:100%">
+            <div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div>
+            <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js" async>
+            {
+              "symbols": [
+                ["VOO (S&P 500)", "AMEX:VOO|1D"],
+                ["Tesla (TSLA)", "NASDAQ:TSLA|1D"],
+                ["NVIDIA (NVDA)", "NASDAQ:NVDA|1D"]
+              ],
+              "chartOnly": false,
+              "width": "100%",
+              "height": "100%",
+              "locale": "zh_TW",
+              "colorTheme": "dark",
+              "autosize": true,
+              "showVolume": true,
+              "showMA": false,
+              "hideDateRanges": false,
+              "hideMarketStatus": false,
+              "hideSymbolLogo": false,
+              "scalePosition": "right",
+              "scaleMode": "Normal",
+              "fontFamily": "-apple-system, BlinkMacSystemFont, Noto Sans TC, sans-serif",
+              "fontSize": "12",
+              "noTimeScale": false,
+              "valuesTracking": "1",
+              "changeMode": "price-and-percent",
+              "chartType": "area",
+              "lineWidth": 2,
+              "lineType": 0,
+              "dateRanges": [
+                "1d|1",
+                "1m|30",
+                "3m|60",
+                "12m|1D",
+                "60m|1W"
+              ],
+              "upColor": "#ff4d6d",
+              "downColor": "#10b981",
+              "borderUpColor": "#ff4d6d",
+              "borderDownColor": "#10b981",
+              "wickUpColor": "#ff4d6d",
+              "wickDownColor": "#10b981"
+            }
+            </script>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Macro Indices Strip -->
+    <section aria-label="美股四大指數與關鍵指標">
+      <div class="section-head">
+        <h2 class="section-title">美股四大指數與總經風向球</h2>
+        <span class="section-note">2026/12/14 美股盤中即時（台灣時間 12/15 00:18）</span>
+      </div>
+      <div class="macro-grid tabular">
+        <div class="macro-item">
+          <span class="macro-label">道瓊工業 (^DJI)</span>
+          <span class="macro-val">49,049.91</span>
+          <span class="macro-chg text-up">+56.03 (+0.11%)</span>
+        </div>
+        <div class="macro-item">
+          <span class="macro-label">標普 500 (^GSPC)</span>
+          <span class="macro-val">7,099.09</span>
+          <span class="macro-chg text-up">+32.92 (+0.47%)</span>
+        </div>
+        <div class="macro-item">
+          <span class="macro-label">那斯達克 (^IXIC)</span>
+          <span class="macro-val">23,778.73</span>
+          <span class="macro-chg text-up">+190.77 (+0.81%)</span>
+        </div>
+        <div class="macro-item">
+          <span class="macro-label">費城半導體 (^SOX)</span>
+          <span class="macro-val">9,265.17</span>
+          <span class="macro-chg text-up">+97.33 (+1.06%)</span>
+        </div>
+        <div class="macro-item">
+          <span class="macro-label">台積電 ADR (TSM)</span>
+          <span class="macro-val">$331.26</span>
+          <span class="macro-chg text-up">+$0.29 (+0.09%)</span>
+        </div>
+        <div class="macro-item">
+          <span class="macro-label">美 10Y 殖利率 / 匯率</span>
+          <span class="macro-val">4.883%</span>
+          <span class="macro-chg text-flat">USD/TWD 33.03</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: US & TW Market Deep Dive (2-column on desktop) -->
+    <section class="analysis-grid">
+      <!-- US Market Brief -->
+      <article id="us-brief" class="panel">
+        <h2 class="panel-title">
+          <span>🇺🇸 近 24 小時美股與總經重點</span>
+          <span class="panel-tag">盤中即時追蹤</span>
+        </h2>
+        <ul class="bullet-list">
+          <li><strong>四大指數延續跌深修復：</strong>12/14 美股進入盤中交易，延續上週五費半強彈逾 4% 的氣勢，科技與晶片股領漲，費半續揚 <span class="text-up">+1.06%</span>、那指漲 <span class="text-up">+0.81%</span>，標普與道瓊溫和收紅；惟上週週線三大指數皆收黑，短線仍屬反彈測試性質。</li>
+          <li><strong>台積電 ADR (TSM) 維持顯著溢價：</strong>盤中報 <strong class="tabular">$331.26（+0.09%）</strong>，以美元兌台幣 33.03 折算約合台股 <strong>2,188 元</strong>，較 12/14 台積電現貨 2,050 元仍存在約 <strong>6.7% 溢價</strong>，對今日台股開盤提供緩衝墊。</li>
+          <li><strong>TSLA 強彈領漲、NVDA 消化內控雜音：</strong><strong>TSLA</strong> 經歷上週與 SpaceX 合併談判破局重挫後，受機構買盤回補與自駕/儲能預期帶動，盤中大漲 <span class="text-up">+4.59%</span> 至 $365.19；<strong>NVDA</strong> 則在前一交易日觸及 52 週低點 $123.88 後續彈 <span class="text-up">+0.52%</span> 至 $128.19，市場持續評估其 10-Q 揭露的內控缺失與 AI 融資風險。</li>
+          <li><strong>聯準會鷹派基調與美債高檔盤整：</strong>Fed 於 12/9 會議升息 1 碼至 <strong>4.00%–4.25%</strong>（今年第 2 度升息），多位官員（Musalem、Kashkari）重申金融條件尚未足夠緊縮；美債 10 年期殖利率高居 <strong>4.883%</strong>、美元指數創 21 個月新高。</li>
+          <li><strong>今晨盤後重頭戲：</strong><strong>Oracle (ORCL)</strong> 將於美股盤後（台灣時間 12/15 清晨）公布 FY27 Q2 財報，AI 雲端資本支出與自由現金流表現將直接牽動明日美台 AI 供應鏈情緒。</li>
+        </ul>
+      </article>
+
+      <!-- TW Market Review -->
+      <article id="tw-review" class="panel">
+        <h2 class="panel-title">
+          <span>🇹🇼 前一交易日台股回顧（12/14 週一）</span>
+          <span class="panel-tag">開高收斂守 37K</span>
+        </h2>
+
+        <div class="flow-grid tabular">
+          <div class="flow-box">
+            <div class="flow-name">外資及陸資</div>
+            <div class="flow-num text-up">+249.07 億</div>
+          </div>
+          <div class="flow-box">
+            <div class="flow-name">投信</div>
+            <div class="flow-num text-down">-30.66 億</div>
+          </div>
+          <div class="flow-box">
+            <div class="flow-name">自營商</div>
+            <div class="flow-num text-up">+1.55 億</div>
+          </div>
+          <div class="flow-box">
+            <div class="flow-name">三大法人合計</div>
+            <div class="flow-num text-up">+219.97 億</div>
+          </div>
+        </div>
+
+        <ul class="bullet-list">
+          <li><strong>大盤量價結構：</strong>受費半強彈激勵，早盤一度大漲 <strong>997.19 點</strong>至 37,811.58，但上方套牢解套賣壓沉重、櫃買指數 (OTC) 更開高翻黑重挫 <span class="text-down">-1.28%</span> 收 286.98；加權終場收漲 <strong>+213.78 點（+0.58%）</strong>報 37,028.17，日 K 連四黑且留長上影線。</li>
+          <li><strong>三大法人與籌碼警訊：</strong>外資終止連 6 賣、單日回補上市 <strong>249.07 億元</strong>（兩市合計回補約 289 億元），投信連 2 賣調節 30.66 億元；須留意<strong>外資台指期未平倉淨空單仍達約 9.19 萬口</strong>，避險心態尚未解除。</li>
+          <li><strong>台積電 (2330) 與鴻海 (2317) 撐盤：</strong>台積電盤中最高 2,080 元，最後一盤爆出 <strong>4,679 張</strong>大單拉抬收 <strong>2,050 元（+1.99%）</strong>，外資終結連 7 賣轉買 2,186 張，獨力貢獻大盤逾 320 點；鴻海穩步上揚收 <strong>209 元（+1.46%）</strong>，但聯發科（-35 元）與記憶體、塑化族群走弱壓抑指數空間。</li>
+          <li><strong>盤面強弱分明：</strong>AI 網攻警訊引爆<strong>資安股</strong>漲停潮（中華資安、其陽亮燈）、油價破底點火<strong>航空股</strong>（華航 +7.51%、長榮航 +5.04%）；弱勢重災區為記憶體現貨價降溫（南亞科 -5.45%、旺宏 -5.37%）與玻纖布族群。</li>
+        </ul>
+      </article>
+    </section>
+
+    <!-- Section 5: 09:00 TW Market Outlook & Weekly Calendar -->
+    <section id="outlook" class="panel">
+      <h2 class="panel-title">
+        <span>🧭 今日 09:00 台股走勢推演、關鍵區間與本週事件</span>
+        <span class="panel-tag">2026/12/15 盤前策略</span>
+      </h2>
+
+      <div class="sr-grid">
+        <div class="sr-box support">
+          <div class="sr-label">關鍵支撐區間</div>
+          <div class="sr-value tabular">36,800 – 37,000 點</div>
+          <p class="sr-desc">37,000 整數心理防線與 12/14 盤中低點 36,908，配合國安基金第 10 度護盤題材與台積電 ADR 溢價支撐。</p>
+        </div>
+        <div class="sr-box resist">
+          <div class="sr-label">上方壓力區間</div>
+          <div class="sr-value tabular">37,500 – 37,800 點</div>
+          <p class="sr-desc">12/14 盤中長上影線套牢解套區（高點 37,811），若量能未能有效放大，衝高易遇外資期現貨雙向調節。</p>
+        </div>
+        <div class="sr-box rotation">
+          <div class="sr-label">資金輪動研判</div>
+          <div class="sr-value">業績 AI 網通/ASIC ＋ 防禦航空/資安</div>
+          <p class="sr-desc">權值股穩盤為主，中小型電子股因 OTC 弱勢須汰弱留強；避開報價走弱的記憶體與高檔籌碼鬆動股，聚焦 11 月營收創高績優股。</p>
+        </div>
+      </div>
+
+      <ul class="bullet-list">
+        <li><strong>開盤情境推演：</strong>若今晨美股收穩且 Oracle (ORCL) 盤後財報未引發 AI 雲端資本支出恐慌，台股 09:00 有機會溫和開高測試 37,200–37,400 點；但因<strong>明日（12/16）台指期 12 月合約結算</strong>在即、外資空單仍高於 9 萬口，早盤切忌盲目追高，應觀察 09:30 後台積電能否站穩 2,050 元與 OTC 是否止跌回穩。</li>
+      </ul>
+
+      <div>
+        <div class="sr-label" style="margin-bottom:8px;">📆 本週關鍵財經行事曆</div>
+        <div class="cal-list">
+          <div class="cal-item">
+            <span class="cal-date">12/15 (二)</span>
+            <div><strong>Oracle (ORCL) 盤後財報</strong>（台灣清晨）＋ <strong>美國 11 月 PPI</strong>（晚間，核心預期 5.1%）＋ G20 邁阿密峰會。</div>
+          </div>
+          <div class="cal-item">
+            <span class="cal-date">12/16 (三)</span>
+            <div><strong>台指期 12 月合約結算</strong>（留意尾盤波動放大）＋ 美國 11 月零售銷售與工業生產數據。</div>
+          </div>
+          <div class="cal-item">
+            <span class="cal-date">12/17 (四)</span>
+            <div><strong>立法院國安基金擴編（1–2 兆元）公聽會</strong> ＋ 英國央行 (BoE)、歐洲央行 (ECB) 利率決議。</div>
+          </div>
+          <div class="cal-item">
+            <span class="cal-date">12/18 (五)</span>
+            <div><strong>美股年終四巫日</strong> ＋ <strong>美光 (MU) 財報</strong>（牽動記憶體族群）＋ 日本央行 (BoJ) 利率決議。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 6: 3 Watchlist Taiwan Stocks -->
+    <section id="watchlist">
+      <div class="section-head">
+        <h2 class="section-title">今日重點觀察台股（3 檔）</h2>
+        <span class="section-note">⚠️ 僅供研究參考，不構成任何投資買賣建議</span>
+      </div>
+      <div id="watchlist-grid" class="watch-grid"></div>
+    </section>
+  </main>
+
+  <footer>
+    <div>數據來源：Yahoo Finance (yfinance)、臺灣證券交易所公開行情與主流財經新聞彙整｜更新時間：2026/12/15 00:18 (Asia/Taipei)</div>
+    <div>免責聲明：本頁面所有行情、新聞整理、盤勢推演與觀察名單均<strong>僅供個人研究參考</strong>，不構成投資建議或獲利保證；投資人應審慎評估風險並自負盈虧。</div>
+  </footer>
+
+  <script>
+    // 核心 7 檔數據（由 Python yfinance 即時抓取）
+    const CORE_QUOTES = [
+      {
+        name: "台灣加權指數",
+        code: "^TWII",
+        market: "TW",
+        marketLabel: "台股收盤",
+        price: 37028.17,
+        change: 213.78,
+        pct: 0.58,
+        digits: 2,
+        prefix: "",
+        extLabel: "12/14 日高 / 低",
+        extText: "37,811.58 / 36,908.37",
+        time: "12/14 13:33 收盤",
+        tvUrl: "https://tw.tradingview.com/symbols/TWSE-IX0001/",
+        spanMobile: true
+      },
+      {
+        name: "富邦台50",
+        code: "006208",
+        market: "TW",
+        marketLabel: "台股收盤",
+        price: 195.95,
+        change: 2.25,
+        pct: 1.16,
+        digits: 2,
+        prefix: "",
+        extLabel: "前收 / 日高",
+        extText: "193.70 / 199.85",
+        time: "12/14 13:30 收盤",
+        tvUrl: "https://tw.tradingview.com/symbols/TWSE-006208/"
+      },
+      {
+        name: "台積電",
+        code: "2330",
+        market: "TW",
+        marketLabel: "台股收盤",
+        price: 2050.00,
+        change: 40.00,
+        pct: 1.99,
+        digits: 0,
+        prefix: "",
+        extLabel: "ADR 溢價參考",
+        extText: "TSM $331.26（溢價 ~6.7%）",
+        time: "12/14 13:30 收盤",
+        tvUrl: "https://tw.tradingview.com/symbols/TWSE-2330/"
+      },
+      {
+        name: "鴻海",
+        code: "2317",
+        market: "TW",
+        marketLabel: "台股收盤",
+        price: 209.00,
+        change: 3.00,
+        pct: 1.46,
+        digits: 1,
+        prefix: "",
+        extLabel: "前收 / 日高",
+        extText: "206.0 / 211.0",
+        time: "12/14 13:30 收盤",
+        tvUrl: "https://tw.tradingview.com/symbols/TWSE-2317/"
+      },
+      {
+        name: "Vanguard S&P 500",
+        code: "VOO",
+        market: "US",
+        marketLabel: "美股盤中",
+        price: 651.54,
+        change: 3.11,
+        pct: 0.48,
+        digits: 2,
+        prefix: "$",
+        extLabel: "盤後 (Post-Market)",
+        extText: "美股交易中，尚未進入盤後",
+        time: "12/15 00:18 TST",
+        tvUrl: "https://tw.tradingview.com/symbols/AMEX-VOO/"
+      },
+      {
+        name: "Tesla",
+        code: "TSLA",
+        market: "US",
+        marketLabel: "美股盤中",
+        price: 365.19,
+        change: 16.02,
+        pct: 4.59,
+        digits: 2,
+        prefix: "$",
+        extLabel: "盤後 (Post-Market)",
+        extText: "美股交易中，尚未進入盤後",
+        time: "12/15 00:18 TST",
+        tvUrl: "https://tw.tradingview.com/symbols/NASDAQ-TSLA/"
+      },
+      {
+        name: "NVIDIA",
+        code: "NVDA",
+        market: "US",
+        marketLabel: "美股盤中",
+        price: 128.19,
+        change: 0.66,
+        pct: 0.52,
+        digits: 2,
+        prefix: "$",
+        extLabel: "盤後 (Post-Market)",
+        extText: "美股交易中，尚未進入盤後",
+        time: "12/15 00:18 TST",
+        tvUrl: "https://tw.tradingview.com/symbols/NASDAQ-NVDA/"
+      }
+    ];
+
+    // 3 檔觀察個股（自動依上市 TWSE / 上櫃 TPEX 生成 TradingView 連結）
+    const WATCHLIST = [
+      {
+        code: "2345",
+        exchange: "TWSE",
+        name: "智邦",
+        theme: "AI 高階網通 / 營收創高",
+        price: 1655.0,
+        change: 120.0,
+        pct: 7.82,
+        reason: "11 月營收續創高，受惠雲端大廠 800G AI 交換器與 AI 加速卡拉貨強勁；上週五系統性重挫時即展現抗跌韌性，12/14 率先大漲 7.82% 領軍市值反彈，成為法人回補 AI 硬體首選指標。",
+        risk: "短線單日急漲逾 7%、技術乖離擴大，須留意今晨 Oracle 財報與今晚美國 PPI 對 AI 伺服器供應鏈之情緒牽動，忌開高追價。"
+      },
+      {
+        code: "3661",
+        exchange: "TWSE",
+        name: "世芯-KY",
+        theme: "AI ASIC 客製化晶片",
+        price: 4040.0,
+        change: 275.0,
+        pct: 7.30,
+        reason: "北美雲端巨頭加速自研客製化晶片（ASIC）以降低算力成本，設計 IP 族群 12/14 平均大漲 4.70% 居電子領漲要角；世芯-KY 重返 4,000 元整數關卡且量價配合轉佳。",
+        risk: "千金股籌碼彈性與日內振幅極大，明日逢台指期結算且外資空單水位仍高，操作須嚴守關鍵價位與部位控管。"
+      },
+      {
+        code: "2618",
+        exchange: "TWSE",
+        name: "長榮航",
+        theme: "油價破底受惠 / 資金避風港",
+        price: 44.85,
+        change: 2.15,
+        pct: 5.04,
+        reason: "地緣政治風險溢價降溫帶動國際油價重挫至 4 個月低點，航空業燃油成本顯著舒緩；12/14 獲外資單日買超居前並帶量突破，在電子股震盪與高利率環境下具備防禦輪動優勢。",
+        risk: "航空族群對油價與中東地緣消息高度敏感，12/14 晚間 WTI 油價已有小幅反彈跡象，留意利多出盡與短線隔日沖賣壓。"
+      }
+    ];
+
+    function fmtNum(val, digits = 2) {
+      return Number(val).toLocaleString("en-US", {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits
+      });
+    }
+
+    function fmtSigned(val, digits = 2) {
+      const sign = val > 0 ? "+" : "";
+      return sign + fmtNum(val, digits);
+    }
+
+    function dirClass(val) {
+      if (val > 0) return "is-up";
+      if (val < 0) return "is-down";
+      return "is-flat";
+    }
+
+    function dirTextClass(val) {
+      if (val > 0) return "text-up";
+      if (val < 0) return "text-down";
+      return "text-flat";
+    }
+
+    // Render 7 Core Quotes
+    const quotesEl = document.getElementById("quotes-grid");
+    quotesEl.innerHTML = CORE_QUOTES.map((q) => {
+      const cls = dirClass(q.change);
+      const arrow = q.change > 0 ? "▲" : q.change < 0 ? "▼" : "—";
+      const badgeCls = q.market === "TW" ? "badge-tw" : "badge-us";
+      const spanCls = q.spanMobile ? "span-mobile" : "";
+      return `
+        <article class="quote-card ${cls} ${spanCls}">
+          <div class="q-top">
+            <div class="q-name-wrap">
+              <div class="q-name">${q.name}</div>
+              <div class="q-code tabular">${q.code}</div>
+            </div>
+            <span class="q-market-badge ${badgeCls}">${q.marketLabel}</span>
+          </div>
+          <div class="q-price-row tabular">
+            <div class="q-price">${q.prefix}${fmtNum(q.price, q.digits)}</div>
+            <div class="q-change">${arrow} ${fmtSigned(q.change, q.digits)} (${fmtSigned(q.pct, 2)}%)</div>
+          </div>
+          <div class="q-ext tabular">
+            <strong>${q.extLabel}：</strong>${q.extText}
+          </div>
+          <div class="q-footer">
+            <span class="q-time tabular">${q.time}</span>
+            <a class="tv-link" href="${q.tvUrl}" target="_blank" rel="noopener noreferrer">TradingView ↗</a>
+          </div>
+        </article>
+      `;
+    }).join("");
+
+    // Render 3 Watchlist Cards with automatic TWSE/TPEX TradingView URL generation
+    const watchEl = document.getElementById("watchlist-grid");
+    watchEl.innerHTML = WATCHLIST.map((s) => {
+      const tvUrl = `https://tw.tradingview.com/symbols/${s.exchange}-${s.code}/`;
+      const pctCls = dirTextClass(s.change);
+      const arrow = s.change > 0 ? "▲" : s.change < 0 ? "▼" : "—";
+      return `
+        <article class="watch-card">
+          <div class="watch-head">
+            <div>
+              <h3 class="watch-title">${s.name} <span class="tabular" style="color:var(--text-secondary);font-size:15px;">(${s.code})</span></h3>
+              <span class="watch-theme">${s.theme}</span>
+            </div>
+            <div class="watch-quote tabular">
+              <div class="watch-price">${fmtNum(s.price, s.price >= 1000 ? 0 : 2)}</div>
+              <div class="watch-pct ${pctCls}">${arrow} ${fmtSigned(s.pct, 2)}%</div>
+            </div>
+          </div>
+          <p class="watch-reason"><strong>觀察理由：</strong>${s.reason}</p>
+          <div class="watch-risk"><strong>風險提醒：</strong>${s.risk}</div>
+          <div class="watch-foot">
+            <span class="watch-disclaimer-tag">僅供研究參考｜${s.exchange}</span>
+            <a class="tv-link" href="${tvUrl}" target="_blank" rel="noopener noreferrer">TradingView ↗</a>
+          </div>
+        </article>
+      `;
+    }).join("");
+
+    // Active quick-nav highlighting on click
+    const navLinks = document.querySelectorAll(".quick-nav a");
+    navLinks.forEach((link) => {
+      link.addEventListener("click", () => {
+        navLinks.forEach((l) => l.classList.remove("active"));
+        link.classList.add("active");
+      });
+    });
+  </script>
+</body>
+</html>
