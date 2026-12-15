@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#030816" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23030816'/%3E%3Cpath d='M16 42V28m16 14V18m16 24V24' stroke='%2300e5ff' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='18' r='4' fill='%23ff476c'/%3E%3C/svg%3E" />
   <title>台美股即時行情與研究早報｜Quant Terminal</title>
   <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
@@ -2175,7 +2178,7 @@
         renderNewsList();
       } else {
         cachedNewsItems = STATIC_NEWS_BACKUP.slice();
-        statusEl.textContent = "即時 RSS 連線逾時，目前顯示 2026/12/16 06:30 TST 早報彙整重點新聞（可點右上「立即更新」重試）";
+        statusEl.textContent = "即時 RSS 連線逾時，目前顯示 2026/12/16 06:13 TST 早報彙整重點新聞（可點右上「立即更新」重試）";
         renderNewsList();
       }
     }
