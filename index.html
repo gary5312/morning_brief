@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#030816" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23030816'/%3E%3Cpath d='M16 42V28m16 14V18m16 24V24' stroke='%2300e5ff' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='18' r='4' fill='%23ff476c'/%3E%3C/svg%3E" />
   <title>台美股即時行情與研究早報｜Quant Terminal</title>
   <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
@@ -1133,6 +1136,69 @@
       color: var(--text-secondary);
     }
 
+    .q-post {
+      margin-top: 4px;
+      font-size: 11px;
+      line-height: 1.35;
+      color: #7dd3fc;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 6px;
+      padding: 3px 6px;
+      font-variant-numeric: tabular-nums;
+      word-break: break-word;
+    }
+
+    .sr-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .sr-box {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(10, 19, 40, 0.72);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+    }
+
+    .sr-box.is-sup {
+      border-color: rgba(0, 224, 150, 0.36);
+      background: rgba(0, 224, 150, 0.07);
+    }
+
+    .sr-box.is-res {
+      border-color: rgba(255, 71, 108, 0.36);
+      background: rgba(255, 71, 108, 0.07);
+    }
+
+    .sr-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .sr-val {
+      font-size: 15px;
+      font-weight: 700;
+      color: #e2e8f0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sr-box.is-sup .sr-val {
+      color: #00e096;
+    }
+
+    .sr-box.is-res .sr-val {
+      color: #ff476c;
+    }
+
+    .cal-list li strong {
+      color: #7dd3fc;
+      font-weight: 600;
+    }
+
     footer {
       margin-top: 8px;
       padding: 18px 14px;
@@ -1151,7 +1217,7 @@
       .quote-card { padding: 15px 16px 12px; }
       .q-price { font-size: 24px; }
       .chart-stage { height: 490px; }
-      .macro-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+      .macro-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
       .news-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .analysis-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
       .flow-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -1163,6 +1229,7 @@
       .quotes-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
       .quote-card.span-mobile { grid-column: span 1; }
       .q-price { font-size: 20px; }
+      .macro-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
     }
   </style>
 </head>
@@ -1176,6 +1243,7 @@
         <span class="brand-sub">LIVE TERMINAL</span>
       </div>
       <div class="meta-bar tabular">
+        <span id="header-updated-pill" class="meta-pill" title="研究報告基準時間 (Asia/Taipei)">2026/12/16 06:13 TST</span>
         <span id="live-sync-pill" class="meta-pill">
           <span id="live-sync-dot" class="live-dot-sm loading"></span>
           <span id="live-sync-text">連線抓取即時行情中...</span>
@@ -1191,6 +1259,7 @@
       <a href="#live-news">重大財經快訊</a>
       <a href="#watchlist">重點觀察 3 檔</a>
       <a href="#history-archive">📜 歷史推薦紀錄</a>
+      <a href="#outlook">今日推演</a>
       <a href="#deep-dive">盤勢重點</a>
     </nav>
   </header>
@@ -1209,7 +1278,7 @@
     <section id="chart-widget">
       <div class="section-head">
         <h2 class="section-title">即時 K 線圖互動視窗（台／美股自動偵測切換）</h2>
-        <span class="section-note">美股開盤預設顯示美股、台股開盤預設顯示台股；台股 K 線同步即時拉取最新數據</span>
+        <span class="section-note">美股開盤／盤後預設顯示美股、台股開盤預設顯示台股；台股支援 5分K / 60分K / 日K(6M) ＋ MA5 / MA20</span>
       </div>
 
       <div class="kline-terminal">
@@ -1242,7 +1311,7 @@
     <!-- Section 3: Macro Indices Strip (Live Updated!) -->
     <section aria-label="美股四大指數與總經指標">
       <div class="section-head">
-        <h2 class="section-title">美股四大指數與匯率即時監控</h2>
+        <h2 class="section-title">美股四大指數、美債殖利率與匯率即時監控</h2>
         <span id="macro-updated-note" class="section-note tabular">自動同步最新行情</span>
       </div>
       <div id="macro-grid" class="macro-grid tabular"></div>
@@ -1266,7 +1335,7 @@
     <!-- Section 5: Latest 3 Recommended Watchlist Stocks -->
     <section id="watchlist">
       <div class="section-head">
-        <h2 class="section-title">最新重點觀察台股（3 檔｜2026/12/15 晚間更新）</h2>
+        <h2 class="section-title">最新重點觀察台股（3 檔｜2026/12/16 早盤更新）</h2>
         <span class="section-note">⚠️ 僅供研究參考，不構成任何投資買賣建議</span>
       </div>
       <div id="watchlist-grid" class="watch-grid"></div>
@@ -1287,52 +1356,96 @@
       <div id="history-groups" class="history-groups"></div>
     </section>
 
-    <!-- Section 7: Concise Major Event Brief -->
-    <section id="deep-dive" class="analysis-grid">
+    <!-- Section 7: Today's 09:00 TW Outlook, Support/Resistance & Key Calendar -->
+    <section id="outlook" class="analysis-grid">
       <article class="panel">
         <h2 class="panel-title">
-          <span>🇹🇼 12/15 台股重大盤勢摘要</span>
-          <span class="panel-tag">大跌 926 點・守 2,000 元</span>
+          <span>🧭 今日 12/16 09:00 台股推演與支撐壓力</span>
+          <span class="panel-tag">12 月台指期結算日</span>
         </h2>
-        <div class="flow-grid tabular">
-          <div class="flow-box">
-            <div class="flow-name">外資及陸資</div>
-            <div class="flow-num text-down">-89 億</div>
+        <div class="sr-grid tabular">
+          <div class="sr-box is-sup">
+            <div class="sr-label">短線第一支撐區</div>
+            <div class="sr-val text-down">35,788 – 35,980</div>
           </div>
-          <div class="flow-box">
-            <div class="flow-name">投信（ETF贖回）</div>
-            <div class="flow-num text-down">-213.99 億</div>
+          <div class="sr-box is-sup">
+            <div class="sr-label">多空攤牌防守線</div>
+            <div class="sr-val text-down">35,442 (前波低)</div>
           </div>
-          <div class="flow-box">
-            <div class="flow-name">三大法人合計</div>
-            <div class="flow-num text-down">-298 億</div>
+          <div class="sr-box is-res">
+            <div class="sr-label">短線反彈壓力 I</div>
+            <div class="sr-val text-up">36,560 – 36,681</div>
           </div>
-          <div class="flow-box">
-            <div class="flow-name">櫃買指數 OTC</div>
-            <div class="flow-num text-down">280.77 (-2.16%)</div>
+          <div class="sr-box is-res">
+            <div class="sr-label">中期反壓 II (月~年線)</div>
+            <div class="sr-val text-up">39,024 – 40,220</div>
           </div>
         </div>
         <ul class="bullet-list">
-          <li><strong>指數一度破 36K、台積電險守 2,000：</strong>受隔夜費半重挫 3.07% 拖累，12/15 加權指數盤中一度暴殺 1,047 點跌破 36,000 點，終場收 <strong>36,102.06（-926.11 / -2.50%）</strong>；台積電遭外資調節 9,502 張，終場跌 50 元險守 <strong>2,000 元</strong>整數防線。</li>
-          <li><strong>內資防線鬆動、資安與無人機逆勢漲停：</strong>投信單日狂砍 213.99 億元（法人指為因應 ETF 贖回變現）；盤面資金轉進防禦與政策題材，國防部 321.9 億元無人機標案與資安題材點火，<strong>資通 (2471)、亞航 (2630)</strong> 等逆勢鎖漲停，<strong>世芯-KY (3661)</strong> 亦逆勢收紅 +1.24%。</li>
+          <li><strong>09:00 開盤劇本推演：</strong>隔夜輝達跌破 $120、台積電 ADR 收 <strong>$317.41 (-1.79%)</strong>，且期交所台指期夜盤尾盤翻黑收 <strong>35,788 (-196 點)</strong>、台積電期夜盤收 <strong>1,990 (-9 元)</strong>；推演早盤開低先測 <strong>35,780–35,900 點</strong>，盤中聚焦 <strong>台積電 2,000 元整數攻防</strong> 與 <strong>35,442 前低</strong> 能否出現量縮止穩或窒息量換手買盤。</li>
+          <li><strong>結算換月與波動情境：</strong>外資昨日現貨小賣 89.77 億、期貨淨空單 <strong>93,429 口</strong>（近期近月大幅轉倉至明年 1 月近 5 萬口）；13:00–13:30 現貨結算時段慎防權值股甩尾，若能守住 35,442 點、待 12/17 出口聽證與美光財報落地，法人看好最快週五啟動跌深反彈；若帶量破底則下檔退守兩年線（約 <strong>31,968</strong> 點）。</li>
         </ul>
       </article>
 
       <article class="panel">
         <h2 class="panel-title">
-          <span>🇺🇸 近期重大國際事件與本週催化劑</span>
-          <span class="panel-tag">即時重大事件追蹤</span>
+          <span>📅 本週關鍵財經行事曆（12/16 – 12/18）</span>
+          <span class="panel-tag">三大央行＋出口聽證＋美光</span>
+        </h2>
+        <ul class="bullet-list cal-list tabular">
+          <li><strong>12/16（三）今日重點：</strong>09:00 <strong>台指期 12 月合約最後交易與結算</strong>（13:30 收盤計價）、00919／00881／00952 等 ETF 除息；晚間 21:30 美國 11 月零售銷售、22:15 工業生產、22:45 12 月 S&P Global PMI 初值。</li>
+          <li><strong>12/17（四）超級星期四：</strong><strong>台灣央行 Q4 理監事會</strong>（市場與國泰台大關注是否升息半碼）、立法院國安基金擴編公聽會；20:00 英國央行・21:15 歐洲央行利率決議；<strong>22:00 美國參院出口管制聽證會（商務部長 Lutnick 就輝達對陸出口作證）</strong>；美股盤後 <strong>美光 (MU) FY27 Q1 財報</strong>。</li>
+          <li><strong>12/18（五）結算大日：</strong>07:30 日本 11 月全國 CPI、<strong>日本央行 (BoJ) 利率決策</strong>（預期升息一碼、14:30 記者會）；晚間 <strong>美股年終四巫日結算</strong>；台股富邦台 50（<strong>006208</strong>）受益人會議表決擬 1 拆 7 分割。</li>
+        </ul>
+      </article>
+    </section>
+
+    <!-- Section 8: Concise Major Event Brief -->
+    <section id="deep-dive" class="analysis-grid">
+      <article class="panel">
+        <h2 class="panel-title">
+          <span>🇹🇼 12/15 台股完整回顧（量價・籌碼・雙雄）</span>
+          <span class="panel-tag">收 36,102.06 (-2.50%)</span>
+        </h2>
+        <div class="flow-grid tabular">
+          <div class="flow-box">
+            <div class="flow-name">外資及陸資 (期貨 93,429 空)</div>
+            <div class="flow-num text-down">-89.77 億</div>
+          </div>
+          <div class="flow-box">
+            <div class="flow-name">投信 (連3賣創單日新高)</div>
+            <div class="flow-num text-down">-213.99 億</div>
+          </div>
+          <div class="flow-box">
+            <div class="flow-name">三大法人合計</div>
+            <div class="flow-num text-down">-298.43 億</div>
+          </div>
+          <div class="flow-box">
+            <div class="flow-name">八大公股行庫護盤</div>
+            <div class="flow-num text-up">+68.50 億</div>
+          </div>
+        </div>
+        <ul class="bullet-list">
+          <li><strong>量縮窒息量、櫃買與家數表現：</strong>12/15 加權指數盤中低見 <strong>35,980.87</strong>，終場收 <strong>36,102.06 (-926.11 / -2.50%)</strong>；集中與櫃買下跌達 1,504 家（上漲 410 家），OTC 收 <strong>280.77 (-2.16%)</strong>；現貨成交值縮至 <strong>6,019.83 億</strong>（證交所含盤後總額 6,225.53 億），上市融資餘額續減 16.08 億至 4,180.46 億元（維持率 146.66%）。</li>
+          <li><strong>台積電 2330 ／ 鴻海 2317 ＆ 盤面亮點：</strong>台積電早盤閃見 1,995 元後獲低接與護盤力守 <strong>2,000 元 (-50 / -2.44%)</strong>，外資賣超 9,502 張、單檔拖累大盤近 389 點（成交 645.88 億居冠）；鴻海相對抗跌收 <strong>206.0 元 (-3.0 / -1.44%)</strong>，外資微賣 952 張；資金轉往網通、ASIC 與國防無人機標案避風港。</li>
+        </ul>
+      </article>
+
+      <article class="panel">
+        <h2 class="panel-title">
+          <span>🇺🇸 12/15 美股收盤、盤後動態與 24H 焦點</span>
+          <span class="panel-tag">鷹派通膨 vs. AI 分化</span>
         </h2>
         <ul class="bullet-list">
-          <li><strong>甲骨文財報 vs. AI 估值雜音：</strong>Oracle (ORCL) Q2 FY27 雲端基礎設施 (OCI) 營收年增 <strong>146%</strong> 大超預期，摩根士丹利亦重申輝達 (NVDA) <strong>$260</strong> 目標價；但市場同時消化 Anthropic 今日 3 億股 IPO 閉鎖期解禁與資料中心融資雜音。</li>
-          <li><strong>今夜至本週超級關鍵日程：</strong><strong>12/15 晚間</strong> 美國 11 月 PPI（通膨關鍵指標）→ <strong>12/16</strong> 台指期 12 月合約結算 ＋ 美國零售銷售 → <strong>12/17</strong> 立法院國安基金擴編（1–2 兆元）公聽會 ＋ 英歐央行利率決議 → <strong>12/18</strong> 美股年終四巫日 ＋ 美光 (MU) 財報 ＋ 日本央行決議。</li>
+          <li><strong>核心 PPI 升溫拖累道瓊／那指吐光年內漲幅：</strong>11 月 PPI 月減 0.1%，但 <strong>核心 PPI 月增 0.4%</strong> 為預期 0.2% 兩倍，紐約 Fed 總裁 Williams 稱通膨趨勢未朝理想發展且明年恐仍需升息（FedWatch 1 月升息機率升至 83%）；美 10Y 殖利率報 <strong>4.833%</strong>，道瓊連 5 跌收 47,713.51 (-1.62%)、標普 6,893.46 (-1.30%)、那指 23,106.43 (-0.87%)、費半 8,840.19 (-0.52%)；布蘭特原油跌破 $83.3 創 4 個月低，黃金漲 1.1% 至 $3,705.56。</li>
+          <li><strong>權值分歧與盤後關鍵追蹤（12/16 05:40 TST）：</strong><strong>輝達 (NVDA)</strong> 傳暫停出貨數款合規 AI 晶片至中國並給予亞馬遜 364 天付款期，股價挫 3.56% 至 <strong>$119.22</strong>（較 10 月高點累跌逾 50%，盤後 $118.96 / -0.22%）；<strong>Tesla (TSLA)</strong> 受歐盟 27 國通過輔助駕駛審查激勵逆勢收漲 1.00% 報 <strong>$366.18</strong>（盤後 $366.26 / +0.02%）；<strong>甲骨文 (ORCL)</strong> OCI +146% 飆漲 9.86%、<strong>Cloudflare (NET)</strong> 奪 86 億美元 AI 長約漲 10.27%、<strong>Anthropic (ANT)</strong> 創新高 +4.88%、<strong>美光 (MU)</strong> +0.49%。</li>
         </ul>
       </article>
     </section>
   </main>
 
   <footer>
-    <div>即時行情來源：鉅亨網公開即時報價 API、TradingView、經濟日報／Yahoo 股市／CNBC 即時新聞流｜頁面基準快照：2026/12/15 20:08 TST</div>
+    <div>即時行情來源：鉅亨網公開即時報價 API、TradingView、經濟日報／Yahoo 股市／Investing.com／CNBC 即時新聞流｜頁面基準快照：<span id="footer-snapshot-time">2026/12/16 06:13 TST</span></div>
     <div>免責聲明：本頁面所有即時行情、K 線、新聞彙整與歷史觀察名單均<strong>僅供個人研究參考</strong>，不構成投資建議；投資人應審慎評估風險並自負盈虧。</div>
   </footer>
 
@@ -1357,6 +1470,8 @@
         digits: 2,
         prefix: "",
         time: "12/15 13:33",
+        extLabel: "夜盤台指期：",
+        extNote: "35,788 (-196 點)",
         tvUrl: "https://tw.tradingview.com/symbols/TWSE-IX0001/",
         spanMobile: true
       },
@@ -1376,6 +1491,8 @@
         digits: 2,
         prefix: "",
         time: "12/15 13:30",
+        extLabel: "事件焦點：",
+        extNote: "12/18 受益人會議 (擬 1 拆 7)",
         tvUrl: "https://tw.tradingview.com/symbols/TWSE-006208/"
       },
       {
@@ -1394,6 +1511,8 @@
         digits: 0,
         prefix: "",
         time: "12/15 13:30",
+        extLabel: "期貨夜盤：",
+        extNote: "1,990 (-9 點・外資賣 9,502 張)",
         tvUrl: "https://tw.tradingview.com/symbols/TWSE-2330/"
       },
       {
@@ -1412,6 +1531,8 @@
         digits: 1,
         prefix: "",
         time: "12/15 13:30",
+        extLabel: "12/15 籌碼：",
+        extNote: "外資 -952 張・投信 -1,287 張",
         tvUrl: "https://tw.tradingview.com/symbols/TWSE-2317/"
       },
       {
@@ -1421,15 +1542,17 @@
         code: "VOO",
         market: "US",
         marketLabel: "美股",
-        price: 641.02,
-        change: -7.41,
-        pct: -1.14,
-        prev: 648.43,
-        high: 654.1,
-        low: 640.94,
+        price: 632.99,
+        change: -8.03,
+        pct: -1.25,
+        prev: 641.02,
+        high: 645.15,
+        low: 632.8,
         digits: 2,
         prefix: "$",
-        time: "12/15 05:00",
+        time: "12/16 05:00 TST",
+        extLabel: "盤後：",
+        extNote: "觀望同步標普 (SPY 盤後 +0.15%)",
         tvUrl: "https://tw.tradingview.com/symbols/AMEX-VOO/"
       },
       {
@@ -1439,15 +1562,19 @@
         code: "TSLA",
         market: "US",
         marketLabel: "美股",
-        price: 362.57,
-        change: 13.4,
-        pct: 3.84,
-        prev: 349.17,
-        high: 370.55,
-        low: 349.03,
+        price: 366.18,
+        change: 3.61,
+        pct: 1.0,
+        prev: 362.57,
+        high: 379.02,
+        low: 365.65,
         digits: 2,
         prefix: "$",
-        time: "12/15 05:00",
+        time: "12/16 05:00 TST",
+        postLabel: "盤後 (16:39 ET)：",
+        postPrice: 366.26,
+        postChg: 0.08,
+        postPct: 0.02,
         tvUrl: "https://tw.tradingview.com/symbols/NASDAQ-TSLA/"
       },
       {
@@ -1457,25 +1584,30 @@
         code: "NVDA",
         market: "US",
         marketLabel: "美股",
-        price: 123.62,
-        change: -3.91,
-        pct: -3.07,
-        prev: 127.53,
-        high: 129.67,
-        low: 123.54,
+        price: 119.22,
+        change: -4.4,
+        pct: -3.56,
+        prev: 123.62,
+        high: 123.57,
+        low: 119.11,
         digits: 2,
         prefix: "$",
-        time: "12/15 05:00",
+        time: "12/16 05:00 TST",
+        postLabel: "盤後 (16:40 ET)：",
+        postPrice: 118.96,
+        postChg: -0.26,
+        postPct: -0.22,
         tvUrl: "https://tw.tradingview.com/symbols/NASDAQ-NVDA/"
       }
     ];
 
     const MACRO_ITEMS = [
-      { cnyes: "GI:DJI:INDEX", label: "道瓊工業 (^DJI)", price: 48499.55, change: -494.33, pct: -1.01, prefix: "", digits: 2 },
-      { cnyes: "GI:INX:INDEX", label: "標普 500 (^GSPC)", price: 6984.58, change: -81.59, pct: -1.15, prefix: "", digits: 2 },
-      { cnyes: "GI:IXIC:INDEX", label: "那斯達克 (^IXIC)", price: 23308.75, change: -279.21, pct: -1.18, prefix: "", digits: 2 },
-      { cnyes: "GI:SOX:INDEX", label: "費城半導體 (^SOX)", price: 8886.08, change: -281.75, pct: -3.07, prefix: "", digits: 2 },
-      { cnyes: "USS:TSM:STOCK", label: "台積電 ADR (TSM)", price: 323.2, change: -7.77, pct: -2.35, prefix: "$", digits: 2 },
+      { cnyes: "GI:DJI:INDEX", label: "道瓊工業 (^DJI)", price: 47713.51, change: -786.04, pct: -1.62, prefix: "", digits: 2 },
+      { cnyes: "GI:INX:INDEX", label: "標普 500 (^GSPC)", price: 6893.46, change: -91.12, pct: -1.3, prefix: "", digits: 2 },
+      { cnyes: "GI:IXIC:INDEX", label: "那斯達克 (^IXIC)", price: 23106.43, change: -202.32, pct: -0.87, prefix: "", digits: 2 },
+      { cnyes: "GI:SOX:INDEX", label: "費城半導體 (^SOX)", price: 8840.19, change: -45.9, pct: -0.52, prefix: "", digits: 2 },
+      { cnyes: "USS:TSM:STOCK", label: "台積電 ADR (TSM)", price: 317.41, change: -5.79, pct: -1.79, prefix: "$", digits: 2 },
+      { cnyes: null, label: "美國 10Y 殖利率 (^TNX)", price: 4.833, change: -0.023, pct: -0.47, prefix: "", suffix: "%", digits: 3 },
       { cnyes: "FX:USDTWD:FOREX", label: "美元 / 台幣", price: 33.118, change: 0.078, pct: 0.24, prefix: "", digits: 3 }
     ];
 
@@ -1484,43 +1616,43 @@
     // =========================================================================
     const WATCHLIST = [
       {
-        id: "3661.TW",
-        cnyes: "TWS:3661:STOCK",
-        code: "3661",
+        id: "6285.TW",
+        cnyes: "TWS:6285:STOCK",
+        code: "6285",
         exchange: "TWSE",
-        name: "世芯-KY",
-        theme: "AI ASIC 逆勢抗跌指標",
-        price: 4090.0,
-        change: 50.0,
-        pct: 1.24,
-        reason: "12/15 大盤重挫 926 點下仍逆勢收紅 +1.24%，連續兩日穩守 4,000 元大關；在輝達面臨短期雜音之際，雲端大廠自研 ASIC 成為資金最明確的防禦型 AI 避風港。",
-        risk: "千金股單日振幅大，明日（12/16）台指期結算留意尾盤法人波動與量能變化。"
+        name: "啟碁",
+        theme: "低軌衛星 / 800G 網通・投信連 7 買",
+        price: 211.5,
+        change: 7.0,
+        pct: 3.42,
+        reason: "11 月營收 164.51 億元（年增 +98.15%），前 11 月 1,506 億元（+49.08%），Q3 EPS 4.35 元創高、前三季已賺 10.10 元。受惠低軌衛星終端與 800G 交換器需求，12/15 大盤殺聲中逆勢收漲 3.42%，投信連 7 買（昨日再買超 1,964 張／4.08 億元）。",
+        risk: "昨日盤中振幅達 9.05%（196.5–215.0 元），短線面臨 212–215 元前波高點套牢區與外資逢高調節賣壓，早盤忌過度追價，觀察 203 元附近換手支撐。"
       },
       {
-        id: "2471.TW",
-        cnyes: "TWS:2471:STOCK",
-        code: "2471",
+        id: "3443.TW",
+        cnyes: "TWS:3443:STOCK",
+        code: "3443",
         exchange: "TWSE",
-        name: "資通",
-        theme: "資安題材 / 逆勢鎖漲停",
-        price: 91.90,
-        change: 8.30,
-        pct: 9.93,
-        reason: "AI 網路攻擊事件頻傳催化企業資安支出剛性需求，資安族群連續兩日成台股逆勢焦點；資通今日帶量衝上漲停 91.90 元，籌碼集中度顯著優於大盤電子股。",
-        risk: "短線急拉後隔日沖籌碼可能偏高，忌開盤盲目追高，應觀察五日線支撐與量價延續性。"
+        name: "創意",
+        theme: "AI ASIC 3nm 放量・外資連 3 買守 6K",
+        price: 6005.0,
+        change: 20.0,
+        pct: 0.33,
+        reason: "11 月營收 86.01 億元（年增 +118.52%）連六個月創歷史新高，前 11 月營收翻倍成長（+108%），受惠美系 CSP 客戶 3 奈米 CPU 與 AI 推論 ASIC 放量。12/15 成交值達 150.9 億元、外資連 3 買（+195 張）且投信加碼 80 張，守住 6,000 元與月線（約 5,993 元）支撐。",
+        risk: "高價千金股震幅極大（昨日 5,780–6,325 元、振幅 9.11%），上方 5 日均線（約 6,234 元）仍有反壓，需提防台指期結算日電子權值波動外溢。"
       },
       {
-        id: "2630.TW",
-        cnyes: "TWS:2630:STOCK",
-        code: "2630",
+        id: "8033.TW",
+        cnyes: "TWS:8033:STOCK",
+        code: "8033",
         exchange: "TWSE",
-        name: "亞航",
-        theme: "321.9 億無人機標案 / 軍工",
-        price: 32.20,
-        change: 2.90,
-        pct: 9.90,
-        reason: "國防部釋出 321.9 億元無人機標案激勵軍工無人機概念股全面轉強，亞航今日逆勢放量鎖漲停 32.20 元；具備非電政策避風港屬性，與費半波動脫鉤度高。",
-        risk: "題材型個股節奏快，若電子權值股反彈吸走資金，須留意量縮回檔與獲利了結賣壓。"
+        name: "雷虎",
+        theme: "國防部 321.9 億無人機標案 / 跳空漲停",
+        price: 127.5,
+        change: 11.5,
+        pct: 9.91,
+        reason: "國防部近期公告約 321.94 億元、5 型共 2,299 套無人機採購案點火軍工題材，成震盪盤勢政策避風港。雷虎前 11 月營收 14.68 億元（+13.69% YoY）已超越去年全年，12/15 跳空一價漲停鎖死 127.50 元，外資連 2 買（昨日 +171 張）帶動收復 5 日與 20 日線。",
+        risk: "基本面 Q3 單季 EPS 為 -0.12 元且本益比偏高，近月仍屬跌深反彈架構；明年 1 月實際招標結果與嘉義新廠建置具不確定性，切忌漲停打開後盲目追高。"
       }
     ];
 
@@ -1528,6 +1660,15 @@
     // 3. 歷史推薦紀錄資料庫（每次有新推薦直接往最前面新增一筆，舊紀錄永久保留）
     // =========================================================================
     const RECOMMENDATION_HISTORY = [
+      {
+        date: "2026/12/16（三）早盤",
+        note: "結算日防禦與業績突圍：聚焦投信連買低軌衛星、創高 ASIC 與軍工標案",
+        picks: [
+          { code: "6285", exchange: "TWSE", name: "啟碁", tag: "11月營收+98%・投信連7買" },
+          { code: "3443", exchange: "TWSE", name: "創意", tag: "營收連6高・外資連3買守6,000元" },
+          { code: "8033", exchange: "TWSE", name: "雷虎", tag: "321.9億無人機標案・跳空漲停" }
+        ]
+      },
       {
         date: "2026/12/15（二）晚間",
         note: "大盤重挫 926 點，聚焦逆勢抗跌 ASIC、資安與無人機標案",
@@ -1570,9 +1711,9 @@
         { id: "006208.TW", cnyes: "TWS:006208:STOCK", label: "富邦台50", tag: "006208", group: "core", tvUrl: "https://tw.tradingview.com/symbols/TWSE-006208/" },
         { id: "2330.TW", cnyes: "TWS:2330:STOCK", label: "台積電", tag: "2330", group: "core", tvUrl: "https://tw.tradingview.com/symbols/TWSE-2330/" },
         { id: "2317.TW", cnyes: "TWS:2317:STOCK", label: "鴻海", tag: "2317", group: "core", tvUrl: "https://tw.tradingview.com/symbols/TWSE-2317/" },
-        { id: "3661.TW", cnyes: "TWS:3661:STOCK", label: "世芯-KY", tag: "3661", group: "watch", tvUrl: "https://tw.tradingview.com/symbols/TWSE-3661/" },
-        { id: "2471.TW", cnyes: "TWS:2471:STOCK", label: "資通", tag: "2471", group: "watch", tvUrl: "https://tw.tradingview.com/symbols/TWSE-2471/" },
-        { id: "2630.TW", cnyes: "TWS:2630:STOCK", label: "亞航", tag: "2630", group: "watch", tvUrl: "https://tw.tradingview.com/symbols/TWSE-2630/" }
+        { id: "6285.TW", cnyes: "TWS:6285:STOCK", label: "啟碁", tag: "6285", group: "watch", tvUrl: "https://tw.tradingview.com/symbols/TWSE-6285/" },
+        { id: "3443.TW", cnyes: "TWS:3443:STOCK", label: "創意", tag: "3443", group: "watch", tvUrl: "https://tw.tradingview.com/symbols/TWSE-3443/" },
+        { id: "8033.TW", cnyes: "TWS:8033:STOCK", label: "雷虎", tag: "8033", group: "watch", tvUrl: "https://tw.tradingview.com/symbols/TWSE-8033/" }
       ],
       US: [
         { id: "AMEX:VOO", cnyes: "USS:VOO:STOCK", label: "VOO", tag: "S&P 500", group: "core", tvUrl: "https://tw.tradingview.com/symbols/AMEX-VOO/" },
@@ -1636,6 +1777,13 @@
         const rangeText = (q.high && q.low)
           ? `${q.prefix}${fmtNum(q.high, q.digits)} / ${q.prefix}${fmtNum(q.low, q.digits)}`
           : `前收 ${q.prefix}${fmtNum(q.prev, q.digits)}`;
+        let postHtml = "";
+        if (q.postPrice !== undefined && q.postPrice !== null) {
+          const pCls = dirTextClass(q.postChg || 0);
+          postHtml = `<strong>${q.postLabel || "盤後："}</strong>${q.prefix}${fmtNum(q.postPrice, q.digits)} <span class="${pCls}">${fmtSigned(q.postChg, q.digits)} (${fmtSigned(q.postPct, 2)}%)</span>`;
+        } else if (q.extNote) {
+          postHtml = `<strong>${q.extLabel || "動向："}</strong>${q.extNote}`;
+        }
         return `
           <article class="quote-card ${cls} ${spanCls} ${flashCls}">
             <div class="q-top">
@@ -1652,6 +1800,7 @@
             <div class="q-ext tabular">
               <strong>日高 / 日低：</strong>${rangeText}
             </div>
+            ${postHtml ? `<div class="q-post tabular">${postHtml}</div>` : ""}
             <div class="q-footer">
               <span class="q-time tabular">${q.time}</span>
               <div class="q-actions">
@@ -1669,8 +1818,8 @@
       el.innerHTML = MACRO_ITEMS.map((m) => `
         <div class="macro-item">
           <span class="macro-label">${m.label}</span>
-          <span class="macro-val">${m.prefix}${fmtNum(m.price, m.digits)}</span>
-          <span class="macro-chg ${dirTextClass(m.change)}">${fmtSigned(m.change, m.digits)} (${fmtSigned(m.pct, 2)}%)</span>
+          <span class="macro-val">${m.prefix || ""}${fmtNum(m.price, m.digits)}${m.suffix || ""}</span>
+          <span class="macro-chg ${dirTextClass(m.change)}">${fmtSigned(m.change, m.digits)}${m.suffix || ""} (${fmtSigned(m.pct, 2)}%)</span>
         </div>
       `).join("");
     }
@@ -1767,9 +1916,9 @@
     // =========================================================================
     function collectAllCnyesSymbols() {
       const set = new Set();
-      CORE_QUOTES.forEach((q) => set.add(q.cnyes));
-      MACRO_ITEMS.forEach((m) => set.add(m.cnyes));
-      WATCHLIST.forEach((w) => set.add(w.cnyes));
+      CORE_QUOTES.forEach((q) => { if (q.cnyes) set.add(q.cnyes); });
+      MACRO_ITEMS.forEach((m) => { if (m.cnyes) set.add(m.cnyes); });
+      WATCHLIST.forEach((w) => { if (w.cnyes) set.add(w.cnyes); });
       RECOMMENDATION_HISTORY.forEach((day) => {
         day.picks.forEach((p) => {
           set.add((p.exchange === "TPEX" ? "TWO" : "TWS") + ":" + p.code + ":STOCK");
@@ -1812,6 +1961,7 @@
 
         // 套用至 CORE_QUOTES
         CORE_QUOTES.forEach((q) => {
+          if (!q.cnyes) return;
           const d = liveQuoteCache[q.cnyes];
           if (!d) return;
           q.price = d.price;
@@ -1825,6 +1975,7 @@
 
         // 套用至 MACRO_ITEMS
         MACRO_ITEMS.forEach((m) => {
+          if (!m.cnyes) return;
           const d = liveQuoteCache[m.cnyes];
           if (!d) return;
           m.price = d.price;
@@ -1834,6 +1985,7 @@
 
         // 套用至 WATCHLIST
         WATCHLIST.forEach((w) => {
+          if (!w.cnyes) return;
           const d = liveQuoteCache[w.cnyes];
           if (!d) return;
           w.price = d.price;
@@ -1870,9 +2022,60 @@
     const MAJOR_KEYWORDS = [
       "台積電", "2330", "輝達", "NVIDIA", "NVDA", "特斯拉", "TSLA", "甲骨文", "Oracle", "美光",
       "聯準會", "Fed", "FOMC", "CPI", "PPI", "升息", "降息", "利率", "殖利率", "美債", "關稅", "油價",
-      "重挫", "暴跌", "大跌", "暴漲", "大漲", "千點", "新高", "破底", "漲停", "跌停",
-      "外資", "投信", "國安基金", "三大法人", "費半", "道瓊", "標普", "那指", "ADR", "鴻海", "AI", "無人機", "資安",
+      "重挫", "暴跌", "大跌", "暴漲", "大漲", "千點", "新高", "破底", "漲停", "跌停", "結算", "出口管制",
+      "外資", "投信", "國安基金", "三大法人", "費半", "道瓊", "標普", "那指", "ADR", "鴻海", "AI", "無人機", "啟碁", "創意", "雷虎",
       "S&P", "Nasdaq", "Dow", "Treasury", "inflation", "earnings", "chip", "tariff", "rate"
+    ];
+
+    const STATIC_NEWS_BACKUP = [
+      {
+        title: "〈美股盤後〉道瓊重挫超780點、那指雙雙吐光今年漲幅！輝達跌破120美元創逾一年半新低",
+        link: "https://news.cnyes.com/news/id/6694704",
+        source: "鉅亨網",
+        cat: "us",
+        ts: Date.parse("2026-12-16T06:00:00+08:00"),
+        major: true
+      },
+      {
+        title: "12月16日五件財經大事：輝達多款合規 AI 晶片銷陸踩煞車牽動台廠、甲骨文 OCI 勁揚紓緩算力疑慮",
+        link: "https://money.udn.com/money/story/5607/9942541",
+        source: "經濟日報",
+        cat: "tw",
+        ts: Date.parse("2026-12-16T04:10:00+08:00"),
+        major: true
+      },
+      {
+        title: "12月15日期交所夜盤行情：臺指期夜盤尾盤翻黑收 35,788 點 (-196)、台積電期貨收 1,990 元",
+        link: "https://money.udn.com/money/story/11112/9942555",
+        source: "經濟日報",
+        cat: "tw",
+        ts: Date.parse("2026-12-16T05:19:00+08:00"),
+        major: true
+      },
+      {
+        title: "〈台股盤前要聞〉國泰台大上修今年GDP至13.1%看央行週四升息半碼、富邦金前11月保留盈餘每股18.73元",
+        link: "https://news.cnyes.com/news/id/6684586",
+        source: "鉅亨網",
+        cat: "tw",
+        ts: Date.parse("2026-12-16T05:10:00+08:00"),
+        major: true
+      },
+      {
+        title: "台股三大利空夾擊面臨 35,442 多空攤牌點，法人緊盯今日結算與 12/17 美光財報／參院聽證會",
+        link: "https://money.udn.com/money/story/5607/9942361",
+        source: "經濟日報",
+        cat: "tw",
+        ts: Date.parse("2026-12-16T03:08:00+08:00"),
+        major: true
+      },
+      {
+        title: "U.S. core PPI jumps 0.4% MoM (2x consensus) & Fed's Williams signals further tightening; TSLA +1.00% on EU approval",
+        link: "https://www.investing.com/news/stock-market-news/us-stocks-lower-at-close-of-trade-dow-jones-industrial-average-down-162-5088342",
+        source: "Investing.com",
+        cat: "us",
+        ts: Date.parse("2026-12-16T05:30:00+08:00"),
+        major: true
+      }
     ];
 
     let cachedNewsItems = [];
@@ -1901,10 +2104,10 @@
         minute: "2-digit",
         hour12: false
       }).format(new Date(ms));
-      if (diffMin < 1) return `剛剛 · ${exact}`;
-      if (diffMin < 60) return `${diffMin} 分鐘前 · ${exact}`;
+      if (diffMin >= 0 && diffMin < 1) return `剛剛 · ${exact}`;
+      if (diffMin >= 1 && diffMin < 60) return `${diffMin} 分鐘前 · ${exact}`;
       const diffHr = Math.floor(diffMin / 60);
-      if (diffHr < 24) return `${diffHr} 小時前 · ${exact}`;
+      if (diffHr >= 1 && diffHr < 24) return `${diffHr} 小時前 · ${exact}`;
       return exact;
     }
 
@@ -1974,7 +2177,9 @@
         statusEl.textContent = `即時快訊已於 ${nowTSTClock()} TST 更新｜共抓到 ${collected.length} 則（自動篩出 ${majorCount} 則重大事件）`;
         renderNewsList();
       } else {
-        statusEl.textContent = "暫時無法連線即時新聞流，請稍後點擊「立即更新」重試（下方仍保留最新盤勢摘要）。";
+        cachedNewsItems = STATIC_NEWS_BACKUP.slice();
+        statusEl.textContent = "即時 RSS 連線逾時，目前顯示 2026/12/16 06:13 TST 早報彙整重點新聞（可點右上「立即更新」重試）";
+        renderNewsList();
       }
     }
 
@@ -2105,6 +2310,7 @@
       if (currentMarket === "TW") {
         const tfs = [
           { val: "5", label: "5分K (盤中)" },
+          { val: "60", label: "60分K (近期)" },
           { val: "D", label: "日K (6M)" },
           { val: "W", label: "週K (1Y)" }
         ];
@@ -2150,7 +2356,7 @@
         return twKlineCache[cacheKey].bars;
       }
       const now = Math.floor(Date.now() / 1000);
-      const lookbackDays = resolution === "5" ? 5 : resolution === "W" ? 365 : 185;
+      const lookbackDays = resolution === "5" ? 5 : resolution === "60" ? 30 : resolution === "W" ? 365 : 185;
       const toTs = now - lookbackDays * 86400;
       const url = `https://ws.api.cnyes.com/ws/api/v1/charting/history?symbol=${encodeURIComponent(symMeta.cnyes)}&resolution=${resolution}&from=${now}&to=${toTs}`;
 
@@ -2168,7 +2374,7 @@
           const v = Number((d.v && d.v[i]) || 0);
           if (!isFinite(o) || !isFinite(c)) continue;
           let timeVal;
-          if (resolution === "5") {
+          if (resolution === "5" || resolution === "60") {
             // Shift +8h so Lightweight Charts UTC axis prints Asia/Taipei time
             timeVal = Number(tArr[i]) + 8 * 3600;
           } else {
@@ -2190,7 +2396,8 @@
         return uniq;
       } catch (err) {
         console.warn("Live TW K-line fetch failed, using fallback:", err);
-        return (FALLBACK_TW_CANDLES[symMeta.id] && FALLBACK_TW_CANDLES[symMeta.id].D) || [];
+        const fb = FALLBACK_TW_CANDLES[symMeta.id];
+        return (fb && (fb[resolution] || fb.D)) || [];
       }
     }
 
@@ -2214,9 +2421,11 @@
       twContainer.innerHTML = "";
 
       if (!bars.length || typeof LightweightCharts === "undefined") {
-        twContainer.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#9bb4d4;font-size:15px;">暫無此週期 K 線資料，請切換週期或點右上角 TradingView 查看</div>`;
+        twContainer.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;padding:20px;text-align:center;color:#9bb4d4;font-size:15px;">此標的暫無離線備援 K 線；聯網開啟將自動從鉅亨網 API 載入 ${symMeta.label} 日K／60分K，或點右上角 TradingView 查看 ↗</div>`;
         return;
       }
+
+      const hasIntradayTs = bars.some((b) => typeof b.time === "number");
 
       lwChart = LightweightCharts.createChart(twContainer, {
         width: twContainer.clientWidth || 360,
@@ -2238,7 +2447,7 @@
         rightPriceScale: { borderColor: "rgba(56, 189, 248, 0.22)" },
         timeScale: {
           borderColor: "rgba(56, 189, 248, 0.22)",
-          timeVisible: currentTWInterval === "5",
+          timeVisible: hasIntradayTs,
           secondsVisible: false
         }
       });
