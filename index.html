@@ -1002,28 +1002,17 @@
     }
     .watch-disclaimer-tag { font-size: 12px; color: var(--text-muted); }
 
-    /* === RECOMMENDATION HISTORY ARCHIVE MENU === */
-    .history-panel {
-      background: linear-gradient(155deg, rgba(9, 20, 48, 0.90), rgba(4, 11, 26, 0.94));
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(129, 140, 248, 0.32);
-      border-radius: var(--radius-lg);
-      padding: 18px;
-      box-shadow: var(--shadow-card);
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .history-toolbar {
+    /* === UNIFIED WATCHLIST DROPDOWN & HISTORY SWITCHER === */
+    .watch-toolbar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      margin-bottom: 10px;
     }
 
-    .history-select-wrap {
+    .watch-controls {
       display: flex;
       align-items: center;
       gap: 8px;
@@ -1037,10 +1026,11 @@
       border: 1px solid rgba(0, 229, 255, 0.38);
       border-radius: 9px;
       padding: 7px 34px 7px 12px;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 700;
       cursor: pointer;
       outline: none;
+      max-width: 100%;
     }
 
     .history-select:focus {
@@ -1048,92 +1038,81 @@
       box-shadow: 0 0 0 2px rgba(0, 229, 255, 0.22);
     }
 
-    .history-groups {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .history-day {
-      background: rgba(3, 8, 22, 0.62);
-      border: 1px solid rgba(56, 189, 248, 0.16);
-      border-radius: var(--radius-md);
-      padding: 12px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .history-day-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .history-date-badge {
-      font-size: 13px;
-      font-weight: 800;
+    .watch-back-btn {
+      background: rgba(0, 229, 255, 0.14);
       color: var(--cyan);
-      background: var(--cyan-soft);
-      border: 1px solid rgba(0, 229, 255, 0.28);
-      padding: 2px 10px;
-      border-radius: 999px;
+      border: 1px solid rgba(0, 229, 255, 0.42);
+      border-radius: 9px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
     }
 
-    .history-day-note {
-      font-size: 12.5px;
+    .watch-back-btn:hover {
+      background: rgba(0, 229, 255, 0.24);
+      color: #ffffff;
+    }
+
+    .watch-period-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+      padding: 9px 13px;
+      margin-bottom: 14px;
+      border-radius: var(--radius-md);
+      background: rgba(8, 19, 44, 0.72);
+      border: 1px solid rgba(56, 189, 248, 0.20);
+      font-size: 13px;
       color: var(--text-secondary);
     }
 
-    .history-chips {
-      display: grid;
-      grid-template-columns: 1fr;
+    .watch-period-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
       gap: 8px;
     }
 
-    .history-stock-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 9px 12px;
-      border-radius: 9px;
-      background: rgba(9, 22, 50, 0.72);
-      border: 1px solid rgba(56, 189, 248, 0.14);
-      flex-wrap: wrap;
-    }
-
-    .history-stock-info {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      min-width: 0;
-    }
-
-    .history-stock-name {
-      font-size: 15px;
-      font-weight: 700;
-      color: #ffffff;
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      flex-wrap: wrap;
-    }
-
-    .history-live-pill {
+    .watch-mode-pill {
       font-size: 12px;
-      font-weight: 700;
-      padding: 1px 6px;
-      border-radius: 5px;
-      background: rgba(3, 8, 22, 0.7);
-      border: 1px solid rgba(56, 189, 248, 0.16);
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
     }
 
-    .history-stock-tag {
-      font-size: 13px;
+    .watch-mode-pill.is-latest {
+      color: #030816;
+      background: var(--cyan);
+    }
+
+    .watch-mode-pill.is-archive {
+      color: #c7d2fe;
+      background: rgba(129, 140, 248, 0.22);
+      border: 1px solid rgba(129, 140, 248, 0.45);
+    }
+
+    .watch-card.is-archive-card {
+      border-color: rgba(129, 140, 248, 0.30);
+    }
+
+    .watch-archive-note {
+      margin: 0;
+      font-size: 14px;
       color: var(--text-secondary);
+      line-height: 1.6;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      background: rgba(3, 8, 22, 0.55);
+      border: 1px solid rgba(129, 140, 248, 0.22);
+    }
+
+    .watch-archive-note strong {
+      color: #c7d2fe;
     }
 
     .q-post {
@@ -1222,7 +1201,6 @@
       .analysis-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
       .flow-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
       .watch-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-      .history-chips { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
 
     @media (min-width: 1220px) {
@@ -1258,7 +1236,6 @@
       <a href="#chart-widget">即時 K 線圖</a>
       <a href="#live-news">重大財經快訊</a>
       <a href="#watchlist">重點觀察 3 檔</a>
-      <a href="#history-archive">📜 歷史推薦紀錄</a>
       <a href="#outlook">今日推演</a>
       <a href="#deep-dive">盤勢重點</a>
     </nav>
@@ -1332,28 +1309,18 @@
       <div id="news-list" class="news-list"></div>
     </section>
 
-    <!-- Section 5: Latest 3 Recommended Watchlist Stocks -->
+    <!-- Section 5: Unified Watchlist (Latest 3 by default + Dropdown History Query) -->
     <section id="watchlist">
-      <div class="section-head">
-        <h2 class="section-title">最新重點觀察台股（3 檔｜2026/12/16 早盤更新）</h2>
-        <span class="section-note">⚠️ 僅供研究參考，不構成任何投資買賣建議</span>
+      <div class="watch-toolbar">
+        <h2 class="section-title" style="margin:0;">重點觀察台股（3 檔）</h2>
+        <div class="watch-controls">
+          <label for="history-date-select" style="font-size:13px;color:var(--text-secondary);font-weight:700;">📜 期別／歷史查詢：</label>
+          <select id="history-date-select" class="history-select" aria-label="選擇觀察期別或查詢歷史推薦"></select>
+          <button id="watch-latest-btn" class="watch-back-btn hidden" type="button">↩ 回到最新</button>
+        </div>
       </div>
+      <div id="watchlist-period-bar" class="watch-period-bar"></div>
       <div id="watchlist-grid" class="watch-grid"></div>
-    </section>
-
-    <!-- Section 6: Watchlist Recommendation History Menu -->
-    <section id="history-archive" class="history-panel">
-      <div class="history-toolbar">
-        <div>
-          <h2 class="section-title" style="margin:0;">📜 歷史推薦紀錄選單</h2>
-          <div class="section-note" style="margin-top:4px;">快速回顧前幾天推薦過哪些標的（精簡檢視，點一下即可看該股最新即時 K 線）</div>
-        </div>
-        <div class="history-select-wrap">
-          <label for="history-date-select" style="font-size:13px;color:var(--text-secondary);font-weight:700;">選擇日期：</label>
-          <select id="history-date-select" class="history-select"></select>
-        </div>
-      </div>
-      <div id="history-groups" class="history-groups"></div>
     </section>
 
     <!-- Section 7: Today's 09:00 TW Outlook, Support/Resistance & Key Calendar -->
@@ -1824,91 +1791,129 @@
       `).join("");
     }
 
+    // === 統一重點觀察 3 檔 ＋ 下拉式歷史推薦查詢（預設僅顯示最新一期） ===
+    const historySelectEl = document.getElementById("history-date-select");
+    const watchLatestBtn = document.getElementById("watch-latest-btn");
+    const watchPeriodBarEl = document.getElementById("watchlist-period-bar");
+    let selectedHistoryIdx = 0;
+
+    function initHistoryDropdown() {
+      const opts = RECOMMENDATION_HISTORY.map((entry, idx) => {
+        const prefix = idx === 0 ? "【最新】" : "【歷史】";
+        const names = entry.picks.map((p) => p.name).join("、");
+        return `<option value="${idx}">${prefix}${entry.date}（${names}）</option>`;
+      });
+      historySelectEl.innerHTML = opts.join("");
+      historySelectEl.value = String(selectedHistoryIdx);
+
+      historySelectEl.addEventListener("change", () => {
+        const idx = Number(historySelectEl.value);
+        selectedHistoryIdx = isNaN(idx) ? 0 : idx;
+        renderWatchlist();
+      });
+
+      if (watchLatestBtn) {
+        watchLatestBtn.addEventListener("click", () => {
+          selectedHistoryIdx = 0;
+          historySelectEl.value = "0";
+          renderWatchlist();
+        });
+      }
+    }
+
     function renderWatchlist() {
       const watchEl = document.getElementById("watchlist-grid");
-      watchEl.innerHTML = WATCHLIST.map((s) => {
-        const tvUrl = `https://tw.tradingview.com/symbols/${s.exchange}-${s.code}/`;
-        const pctCls = dirTextClass(s.change);
-        const arrow = s.change > 0 ? "▲" : s.change < 0 ? "▼" : "—";
-        const digits = s.price >= 1000 ? 0 : 2;
+      const entry = RECOMMENDATION_HISTORY[selectedHistoryIdx] || RECOMMENDATION_HISTORY[0];
+      const isLatest = selectedHistoryIdx === 0;
+
+      if (watchLatestBtn) {
+        watchLatestBtn.classList.toggle("hidden", isLatest);
+      }
+
+      if (watchPeriodBarEl && entry) {
+        watchPeriodBarEl.innerHTML = `
+          <div class="watch-period-left">
+            <span class="watch-mode-pill ${isLatest ? "is-latest" : "is-archive"}">${isLatest ? "最新一期" : "歷史查詢"}</span>
+            <strong style="color:#ffffff;">📅 ${entry.date}</strong>
+            <span>${entry.note}</span>
+          </div>
+          <span class="section-note">${isLatest ? "⚠️ 僅供研究參考，不構成任何投資買賣建議" : "顯示標的最新即時現價｜僅供歷史回顧參考"}</span>
+        `;
+      }
+
+      if (isLatest) {
+        watchEl.innerHTML = WATCHLIST.map((s) => {
+          const tvUrl = `https://tw.tradingview.com/symbols/${s.exchange}-${s.code}/`;
+          const pctCls = dirTextClass(s.change);
+          const arrow = s.change > 0 ? "▲" : s.change < 0 ? "▼" : "—";
+          const digits = s.price >= 1000 ? 0 : 2;
+          return `
+            <article class="watch-card">
+              <div class="watch-head">
+                <div>
+                  <h3 class="watch-title">${s.name} <span class="tabular" style="color:var(--text-secondary);font-size:15px;">(${s.code})</span></h3>
+                  <span class="watch-theme">${s.theme}</span>
+                </div>
+                <div class="watch-quote tabular">
+                  <div class="watch-price">${fmtNum(s.price, digits)}</div>
+                  <div class="watch-pct ${pctCls}">${arrow} ${fmtSigned(s.pct, 2)}%</div>
+                </div>
+              </div>
+              <p class="watch-reason"><strong>觀察理由：</strong>${s.reason}</p>
+              <div class="watch-risk"><strong>風險提醒：</strong>${s.risk}</div>
+              <div class="watch-foot">
+                <span class="watch-disclaimer-tag">僅供研究參考｜${s.exchange}</span>
+                <div class="q-actions">
+                  <button class="kline-jump-btn" type="button" onclick="openDynamicTWChart('${s.code}','${s.name}','${s.exchange}')">📊 即時K線</button>
+                  <a class="tv-link" href="${tvUrl}" target="_blank" rel="noopener noreferrer">TradingView ↗</a>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join("");
+        return;
+      }
+
+      watchEl.innerHTML = (entry.picks || []).map((p) => {
+        const cnyesSym = (p.exchange === "TPEX" ? "TWO" : "TWS") + ":" + p.code + ":STOCK";
+        const live = liveQuoteCache[cnyesSym];
+        const tvUrl = `https://tw.tradingview.com/symbols/${p.exchange}-${p.code}/`;
+
+        let quoteHtml = `<div class="watch-price" style="font-size:14px;color:var(--text-muted);">即時報價</div><div class="watch-pct text-flat">--</div>`;
+        if (live && live.price != null) {
+          const digits = live.price >= 1000 ? 0 : 2;
+          const pctCls = dirTextClass(live.change || 0);
+          const arrow = live.change > 0 ? "▲" : live.change < 0 ? "▼" : "—";
+          quoteHtml = `
+            <div class="watch-price">${fmtNum(live.price, digits)}</div>
+            <div class="watch-pct ${pctCls}">${arrow} ${fmtSigned(live.pct || 0, 2)}%</div>
+          `;
+        }
+
+        const bodyHtml = p.reason
+          ? `<p class="watch-reason"><strong>觀察理由：</strong>${p.reason}</p>${p.risk ? `<div class="watch-risk"><strong>風險提醒：</strong>${p.risk}</div>` : ""}`
+          : `<p class="watch-archive-note"><strong>當期觀察重點：</strong>${p.tag}<br/><span style="font-size:13px;color:var(--text-muted);">盤勢背景：${entry.note}</span></p>`;
+
         return `
-          <article class="watch-card">
+          <article class="watch-card is-archive-card">
             <div class="watch-head">
               <div>
-                <h3 class="watch-title">${s.name} <span class="tabular" style="color:var(--text-secondary);font-size:15px;">(${s.code})</span></h3>
-                <span class="watch-theme">${s.theme}</span>
+                <h3 class="watch-title">${p.name} <span class="tabular" style="color:var(--text-secondary);font-size:15px;">(${p.code})</span></h3>
+                <span class="watch-theme">${p.theme || p.tag}</span>
               </div>
-              <div class="watch-quote tabular">
-                <div class="watch-price">${fmtNum(s.price, digits)}</div>
-                <div class="watch-pct ${pctCls}">${arrow} ${fmtSigned(s.pct, 2)}%</div>
-              </div>
+              <div class="watch-quote tabular">${quoteHtml}</div>
             </div>
-            <p class="watch-reason"><strong>觀察理由：</strong>${s.reason}</p>
-            <div class="watch-risk"><strong>風險提醒：</strong>${s.risk}</div>
+            ${bodyHtml}
             <div class="watch-foot">
-              <span class="watch-disclaimer-tag">僅供研究參考｜${s.exchange}</span>
+              <span class="watch-disclaimer-tag">歷史紀錄 (${entry.date})｜${p.exchange}</span>
               <div class="q-actions">
-                <button class="kline-jump-btn" type="button" onclick="openDynamicTWChart('${s.code}','${s.name}','${s.exchange}')">📊 即時K線</button>
+                <button class="kline-jump-btn" type="button" onclick="openDynamicTWChart('${p.code}','${p.name}','${p.exchange}')">📊 即時K線</button>
                 <a class="tv-link" href="${tvUrl}" target="_blank" rel="noopener noreferrer">TradingView ↗</a>
               </div>
             </div>
           </article>
         `;
       }).join("");
-    }
-
-    // === 歷史推薦紀錄選單渲染 ===
-    const historySelectEl = document.getElementById("history-date-select");
-    const historyGroupsEl = document.getElementById("history-groups");
-
-    function initHistoryDropdown() {
-      const opts = [`<option value="ALL">全部紀錄（共 ${RECOMMENDATION_HISTORY.length} 期）</option>`]
-        .concat(RECOMMENDATION_HISTORY.map((entry, idx) =>
-          `<option value="${idx}">${entry.date}（${entry.picks.map((p) => p.name).join("、")}）</option>`
-        ));
-      historySelectEl.innerHTML = opts.join("");
-      historySelectEl.addEventListener("change", renderHistoryGroups);
-    }
-
-    function renderHistoryGroups() {
-      const sel = historySelectEl.value || "ALL";
-      const list = sel === "ALL" ? RECOMMENDATION_HISTORY : [RECOMMENDATION_HISTORY[Number(sel)]];
-      historyGroupsEl.innerHTML = list.map((day) => `
-        <div class="history-day">
-          <div class="history-day-head">
-            <span class="history-date-badge">📅 ${day.date}</span>
-            <span class="history-day-note">${day.note}</span>
-          </div>
-          <div class="history-chips">
-            ${day.picks.map((p) => {
-              const cnyesSym = (p.exchange === "TPEX" ? "TWO" : "TWS") + ":" + p.code + ":STOCK";
-              const live = liveQuoteCache[cnyesSym];
-              const tvUrl = `https://tw.tradingview.com/symbols/${p.exchange}-${p.code}/`;
-              let liveBadge = "";
-              if (live && live.price != null) {
-                const digits = live.price >= 1000 ? 0 : 2;
-                const cls = dirTextClass(live.change || 0);
-                liveBadge = `<span class="history-live-pill tabular ${cls}">${fmtNum(live.price, digits)} (${fmtSigned(live.pct || 0, 2)}%)</span>`;
-              }
-              return `
-                <div class="history-stock-row">
-                  <div class="history-stock-info">
-                    <div class="history-stock-name">
-                      <span>${p.name} <span class="tabular" style="color:var(--text-secondary);font-size:13px;">(${p.code})</span></span>
-                      ${liveBadge}
-                    </div>
-                    <div class="history-stock-tag">${p.tag}</div>
-                  </div>
-                  <div class="q-actions">
-                    <button class="kline-jump-btn" type="button" onclick="openDynamicTWChart('${p.code}','${p.name}','${p.exchange}')">📊 K線</button>
-                    <a class="tv-link" href="${tvUrl}" target="_blank" rel="noopener noreferrer">TV ↗</a>
-                  </div>
-                </div>
-              `;
-            }).join("")}
-          </div>
-        </div>
-      `).join("");
     }
 
     // =========================================================================
@@ -1996,7 +2001,6 @@
         renderCoreQuotes(isManual);
         renderMacroStrip();
         renderWatchlist();
-        renderHistoryGroups();
 
         const clock = nowTSTClock();
         syncDot.className = "live-dot-sm";
@@ -2634,9 +2638,8 @@
     // === 初始化執行 ===
     renderCoreQuotes(false);
     renderMacroStrip();
-    renderWatchlist();
     initHistoryDropdown();
-    renderHistoryGroups();
+    renderWatchlist();
 
     const initialSession = updateSessionBadge();
     switchMarket(initialSession.market);
