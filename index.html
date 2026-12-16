@@ -7,6 +7,102 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
+  <script>
+    // === 每次重新整理／喚醒自動清除快取並繞過瀏覽器與 CDN 暫存 ===
+    (function initMorningBriefCacheBuster() {
+      const isHttp = /^https?:$/i.test(window.location.protocol);
+
+      async function clearCaches() {
+        try {
+          if ("caches" in window) {
+            const keys = await caches.keys();
+            await Promise.all(keys.map((k) => caches.delete(k)));
+          }
+          if ("serviceWorker" in navigator) {
+            const regs = await navigator.serviceWorker.getRegistrations();
+            await Promise.all(regs.map((r) => r.unregister()));
+          }
+        } catch (_) {}
+      }
+
+      function forceReload() {
+        if (!isHttp) return;
+        const now = Date.now();
+        try { sessionStorage.setItem("mb_cb_ts", String(now)); } catch (_) {}
+        const url = new URL(window.location.href);
+        url.searchParams.set("_cb", String(now));
+        window.location.replace(url.toString());
+      }
+
+      async function checkFreshness() {
+        if (!isHttp) return false;
+        try {
+          const localEl = document.getElementById("header-updated-pill");
+          const localVer = localEl ? localEl.textContent.trim() : "";
+          if (!localVer) return false;
+          const checkUrl = `${window.location.origin}${window.location.pathname}?_check=${Date.now()}`;
+          const res = await fetch(checkUrl, {
+            cache: "no-store",
+            headers: { "Cache-Control": "no-cache", "Pragma": "no-cache" }
+          });
+          if (!res.ok) return false;
+          const htmlText = await res.text();
+          const m = htmlText.match(/id="header-updated-pill"[^>]*>([^<]+)</);
+          const remoteVer = m ? m[1].trim() : "";
+          if (remoteVer && remoteVer !== localVer) {
+            let lastTriedVer = "";
+            try { lastTriedVer = sessionStorage.getItem("mb_cb_ver") || ""; } catch (_) {}
+            if (lastTriedVer !== remoteVer) {
+              try { sessionStorage.setItem("mb_cb_ver", remoteVer); } catch (_) {}
+              await clearCaches();
+              forceReload();
+              return true;
+            }
+          }
+        } catch (_) {}
+        return false;
+      }
+
+      window.__MB_CACHE_BUSTER__ = { clearCaches, forceReload, checkFreshness };
+
+      if (!isHttp) return;
+
+      const curUrl = new URL(window.location.href);
+      const hasCb = curUrl.searchParams.has("_cb");
+
+      // 若是帶 _cb 剛強制重載進來，清除網址上的 _cb 保持網址乾淨
+      if (hasCb) {
+        clearCaches();
+        try {
+          curUrl.searchParams.delete("_cb");
+          const clean = curUrl.pathname + curUrl.search + curUrl.hash;
+          window.history.replaceState(null, "", clean);
+        } catch (_) {}
+      } else {
+        // 偵測手動按「重新整理」（F5 / 下拉重整）：立刻清除快取並帶時間戳強制向伺服器拉最新版
+        let navType = "";
+        try {
+          const navEntries = performance.getEntriesByType && performance.getEntriesByType("navigation");
+          navType = navEntries && navEntries[0] ? navEntries[0].type : "";
+        } catch (_) {}
+        let lastCbTs = 0;
+        try { lastCbTs = Number(sessionStorage.getItem("mb_cb_ts") || 0); } catch (_) {}
+        if (navType === "reload" && Date.now() - lastCbTs > 4000) {
+          clearCaches();
+          forceReload();
+          return;
+        }
+      }
+
+      // 行動裝置或 Safari 從 bfcache 喚醒舊畫面時，強制清除快取並重載最新版
+      window.addEventListener("pageshow", (evt) => {
+        if (evt.persisted) {
+          clearCaches();
+          forceReload();
+        }
+      });
+    })();
+  </script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23030816'/%3E%3Cpath d='M16 42V28m16 14V18m16 24V24' stroke='%2300e5ff' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='18' r='4' fill='%23ff476c'/%3E%3C/svg%3E" />
   <title>台美股即時行情與研究早報｜Quant Terminal</title>
   <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
@@ -2633,12 +2729,17 @@
     tabTW.addEventListener("click", () => switchMarket("TW"));
     tabUS.addEventListener("click", () => switchMarket("US"));
 
-    // === 一鍵全面立即更新按鈕 ===
+    // === 一鍵全面立即更新按鈕（同步清除快取並檢查網頁是否有新版） ===
     const refreshBtn = document.getElementById("refresh-all-btn");
     const refreshIcon = document.getElementById("refresh-icon");
     refreshBtn.addEventListener("click", async () => {
       refreshBtn.disabled = true;
       refreshIcon.classList.add("spinning");
+      if (window.__MB_CACHE_BUSTER__) {
+        await window.__MB_CACHE_BUSTER__.clearCaches();
+        const reloaded = await window.__MB_CACHE_BUSTER__.checkFreshness();
+        if (reloaded) return;
+      }
       Object.keys(twKlineCache).forEach((k) => delete twKlineCache[k]);
       await Promise.allSettled([fetchLiveQuotes(true), fetchLiveNews()]);
       if (currentMarket === "TW") renderTWChart();
@@ -2655,9 +2756,24 @@
     const initialSession = updateSessionBadge();
     switchMarket(initialSession.market);
 
-    // 進入首頁立刻背景抓最新即時報價＋重大快訊！
+    // 進入首頁背景檢查是否有新版 index.html，並同步抓取即時報價＋重大快訊！
+    if (window.__MB_CACHE_BUSTER__) {
+      window.__MB_CACHE_BUSTER__.checkFreshness();
+    }
     fetchLiveQuotes(false);
     fetchLiveNews();
+
+    // 切回分頁時（例如放隔夜未關閉的分頁）自動檢查是否有新版早報
+    let lastFreshCheckAt = Date.now();
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && window.__MB_CACHE_BUSTER__) {
+        const now = Date.now();
+        if (now - lastFreshCheckAt > 60000) {
+          lastFreshCheckAt = now;
+          window.__MB_CACHE_BUSTER__.checkFreshness();
+        }
+      }
+    });
 
     // 開盤期間每 60 秒自動刷新一次報價
     setInterval(() => {
