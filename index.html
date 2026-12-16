@@ -1221,7 +1221,7 @@
         <span class="brand-sub">LIVE TERMINAL</span>
       </div>
       <div class="meta-bar tabular">
-        <span id="header-updated-pill" class="meta-pill" title="研究報告基準時間 (Asia/Taipei)">2026/12/17 06:30 TST</span>
+        <span id="header-updated-pill" class="meta-pill" title="研究報告基準時間 (Asia/Taipei)">2026/12/17 07:45 TST</span>
         <span id="live-sync-pill" class="meta-pill">
           <span id="live-sync-dot" class="live-dot-sm loading"></span>
           <span id="live-sync-text">連線抓取即時行情中...</span>
@@ -1412,7 +1412,7 @@
   </main>
 
   <footer>
-    <div>即時行情來源：鉅亨網公開即時報價 API、TradingView、經濟日報／Yahoo 股市／Investing.com／CNBC 即時新聞流｜頁面基準快照：<span id="footer-snapshot-time">2026/12/17 06:30 TST</span></div>
+    <div>即時行情來源：鉅亨網公開即時報價 API、TradingView、經濟日報／Yahoo 股市／Investing.com／CNBC 即時新聞流｜頁面基準快照：<span id="footer-snapshot-time">2026/12/17 07:45 TST</span></div>
     <div>免責聲明：本頁面所有即時行情、K 線、新聞彙整與歷史觀察名單均<strong>僅供個人研究參考</strong>，不構成投資建議；投資人應審慎評估風險並自負盈虧。</div>
   </footer>
 
@@ -1509,17 +1509,19 @@
         code: "VOO",
         market: "US",
         marketLabel: "美股",
-        price: 640.48,
-        change: 7.46,
-        pct: 1.18,
+        price: 639.83,
+        change: 6.81,
+        pct: 1.08,
         prev: 633.02,
-        high: 642.08,
-        low: 632.16,
+        high: 642.12,
+        low: 632.14,
         digits: 2,
         prefix: "$",
         time: "12/17 05:00 TST",
-        extLabel: "盤後/說明：",
-        extNote: "截至收盤前報 $640.48 (+1.18%)・日區間 632.16–642.08（盤後無明確報價，載入時 API 自動更新）",
+        postLabel: "盤後 (18:16 ET)：",
+        postPrice: 641.65,
+        postChg: 1.82,
+        postPct: 0.28,
         tvUrl: "https://tw.tradingview.com/symbols/AMEX-VOO/"
       },
       {
@@ -2191,7 +2193,7 @@
         renderNewsList();
       } else {
         cachedNewsItems = STATIC_NEWS_BACKUP.slice();
-        statusEl.textContent = "即時 RSS 連線逾時，目前顯示 2026/12/17 06:30 TST 早報彙整重點新聞（可點右上「立即更新」重試）";
+        statusEl.textContent = "即時 RSS 連線逾時，目前顯示 2026/12/17 07:45 TST 早報彙整重點新聞（可點右上「立即更新」重試）";
         renderNewsList();
       }
     }
