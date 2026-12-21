@@ -48,8 +48,12 @@
           });
           if (!res.ok) return false;
           const htmlText = await res.text();
-          const m = htmlText.match(/id="header-updated-pill"[^>]*>([^<]+)</);
-          const remoteVer = m ? m[1].trim() : "";
+          let remoteVer = "";
+          try {
+            const doc = new DOMParser().parseFromString(htmlText, "text/html");
+            const remoteEl = doc.getElementById("header-updated-pill");
+            remoteVer = remoteEl ? remoteEl.textContent.trim() : "";
+          } catch (_) {}
           if (remoteVer && remoteVer !== localVer) {
             let lastTriedVer = "";
             try { lastTriedVer = sessionStorage.getItem("mb_cb_ver") || ""; } catch (_) {}
