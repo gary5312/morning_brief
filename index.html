@@ -656,6 +656,32 @@
       0% { border-color: var(--cyan-bright); box-shadow: 0 0 0 2px rgba(0, 229, 255, 0.35); }
       100% { border-color: var(--border); box-shadow: var(--shadow-card); }
     }
+    .quote-card.flash-tick-up { animation: flashTickUp 0.9s ease; }
+    @keyframes flashTickUp {
+      0% { border-color: var(--up); box-shadow: 0 0 0 2px rgba(255, 71, 108, 0.42), inset 0 0 18px rgba(255, 71, 108, 0.14); }
+      100% { border-color: var(--border); box-shadow: var(--shadow-card); }
+    }
+    .quote-card.flash-tick-down { animation: flashTickDown 0.9s ease; }
+    @keyframes flashTickDown {
+      0% { border-color: var(--down); box-shadow: 0 0 0 2px rgba(0, 224, 150, 0.42), inset 0 0 18px rgba(0, 224, 150, 0.14); }
+      100% { border-color: var(--border); box-shadow: var(--shadow-card); }
+    }
+    #live-sync-pill { cursor: pointer; user-select: none; transition: border-color 0.15s ease, background 0.15s ease; }
+    #live-sync-pill:hover { border-color: var(--border-strong); background: rgba(16, 25, 43, 0.95); }
+    .q-time-wrap { display: inline-flex; align-items: center; gap: 5px; min-width: 0; flex-wrap: nowrap; }
+    .q-src-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-family: var(--font-mono); font-size: 9.5px; font-weight: 700;
+      padding: 1px 5px; border-radius: 4px; white-space: nowrap;
+      border: 1px solid rgba(0, 224, 150, 0.32);
+      background: rgba(0, 224, 150, 0.10); color: #6ee7b7;
+    }
+    .q-src-badge.is-snap {
+      border-color: rgba(148, 163, 184, 0.25);
+      background: rgba(148, 163, 184, 0.08); color: var(--text-muted);
+    }
+    .q-src-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+    .q-src-badge:not(.is-snap) .q-src-dot { animation: pulseOpacity 1.8s ease-in-out infinite; }
 
     .quote-card.span-mobile { grid-column: 1 / -1; }
 
@@ -2108,10 +2134,10 @@
         <button id="density-toggle-btn" class="hud-btn" type="button" title="切換介面密度：舒適 / 緊湊 (D)">
           <span id="density-label">舒適模式</span>
         </button>
-        <span id="header-updated-pill" class="meta-pill" title="研究報告基準時間 (Asia/Taipei)">2026/12/24 06:00 TST</span>
-        <span id="live-sync-pill" class="meta-pill">
+        <span id="header-updated-pill" class="meta-pill" title="研究報告基準時間 (Asia/Taipei)">2026/12/24 22:20 TST</span>
+        <span id="live-sync-pill" class="meta-pill" title="點擊可暫停／恢復台美股即時自動輪詢（開盤 15s／休市 90s）">
           <span id="live-sync-dot" class="live-dot-sm loading"></span>
-          <span id="live-sync-text">連線抓取即時行情中...</span>
+          <span id="live-sync-text">連線抓取台美股即時行情中...</span>
         </span>
         <button id="refresh-all-btn" class="refresh-btn" type="button" title="立即重新抓取最新台美股報價與重大快訊 (R)">
           <span id="refresh-icon">↻</span> 立即更新
@@ -2393,7 +2419,7 @@
   </main>
 
   <footer>
-    <div>即時行情來源：鉅亨網公開即時報價 API、TradingView、經濟日報／ETtoday財經雲／非凡新聞／優分析／玩股網／Investing.com／CMoney／FinLab｜頁面基準快照：<span id="footer-snapshot-time">2026/12/24 06:00 TST</span></div>
+    <div>即時行情來源：TWSE／TPEX 官方即時 MIS API、Yahoo Finance v8 即時報價（含美股盤前／盤後）、鉅亨網公開 API、TradingView、經濟日報／Yahoo 股市／CNBC｜頁面基準快照：<span id="footer-snapshot-time">2026/12/24 22:20 TST</span></div>
     <div>免責聲明：本頁面所有即時行情、K 線、新聞彙整與歷史觀察名單均<strong>僅供個人研究參考</strong>，不構成投資建議；投資人應審慎評估風險並自負盈虧。</div>
   </footer>
 
@@ -2438,93 +2464,114 @@
 
   <script>
     // =========================================================================
-    // 1. 核心 7 檔設定（含靜態預設快照，頁面載入時自動以即時 API 覆寫更新）
+    // 1. 核心 7 檔設定（基準快照已同步 12/24 收盤；頁面載入與每 15 秒自動多源即時覆寫）
     // =========================================================================
     const CORE_QUOTES = [
       {
         id: "^TWII",
         cnyes: "TWS:TSE01:INDEX",
+        twse: "tse_t00.tw",
+        yahoo: "^TWII",
         name: "台灣加權指數",
         code: "^TWII",
         market: "TW",
         marketLabel: "台股",
-        price: 37271.13,
-        change: -1396.36,
-        pct: -3.61,
-        prev: 38667.49,
-        high: 38658.49,
-        low: 37263.14,
+        price: 38040.02,
+        change: 768.89,
+        pct: 2.06,
+        prev: 37271.13,
+        high: 38215.63,
+        low: 37460.48,
         digits: 2,
         prefix: "",
-        time: "12/23 13:33",
-        extLabel: "夜盤台指期 (05:00)：",
-        extNote: "38,162 (+798 點 / +2.14%，受美中貿易休兵延半年激勵・經濟日報／ETtoday)",
+        time: "12/24 13:33",
+        quoteTs: 1798090380,
+        source: "基準快照",
+        sourcePriority: 0,
+        extLabel: "12/24 收盤籌碼：",
+        extNote: "重返 38K（高 38,215.63）・量縮至 5,732 億（含鉅額 5,865 億）・三大法人 +246.59 億（外資 +253 億）",
         tvUrl: "https://tw.tradingview.com/symbols/TWSE-IX0001/",
         spanMobile: true
       },
       {
         id: "006208.TW",
         cnyes: "TWS:006208:STOCK",
+        twse: "tse_006208.tw",
+        yahoo: "006208.TW",
         name: "富邦台50",
         code: "006208",
         market: "TW",
         marketLabel: "台股",
-        price: 196.15,
-        change: -7.4,
-        pct: -3.64,
-        prev: 203.55,
-        high: 203.4,
-        low: 195.9,
+        price: 200.95,
+        change: 4.8,
+        pct: 2.45,
+        prev: 196.15,
+        high: 201.85,
+        low: 198.7,
         digits: 2,
         prefix: "",
-        time: "12/23 13:30",
-        extLabel: "折溢價／分割：",
-        extNote: "淨值 195.7 (+0.26%)・量 5,573 張｜1 拆 6 已通過（暫定 2027/02/16 最後交易、02/23 復牌）",
+        time: "12/24 13:30",
+        quoteTs: 1798090200,
+        source: "基準快照",
+        sourcePriority: 0,
+        extLabel: "12/24 收盤／分割：",
+        extNote: "收復 200 元關卡・量 2,512 張｜1 拆 6 已通過（暫定 2027/02/16 最後交易、02/23 復牌）",
         tvUrl: "https://tw.tradingview.com/symbols/TWSE-006208/"
       },
       {
         id: "2330.TW",
         cnyes: "TWS:2330:STOCK",
+        twse: "tse_2330.tw",
+        yahoo: "2330.TW",
         name: "台積電",
         code: "2330",
         market: "TW",
         marketLabel: "台股",
-        price: 2065.0,
-        change: -80.0,
-        pct: -3.73,
-        prev: 2145.0,
-        high: 2135.0,
-        low: 2060.0,
+        price: 2120.0,
+        change: 55.0,
+        pct: 2.66,
+        prev: 2065.0,
+        high: 2140.0,
+        low: 2095.0,
         digits: 0,
         prefix: "",
-        time: "12/23 13:30",
-        extLabel: "籌碼／ADR／夜盤：",
-        extNote: "法人 -3,064 張（外資 -3,434・自營 +438）・TSM 收 $349.85 (+0.80%，溢價 12.1%)・夜盤 2,127 (+55)",
+        time: "12/24 13:30",
+        quoteTs: 1798090200,
+        source: "基準快照",
+        sourcePriority: 0,
+        extLabel: "12/24 收盤／ADR：",
+        extNote: "單兵貢獻大盤約 437 點・量 14,491 張（306.4 億）・TSM ADR 收 $349.85 (+0.80%)",
         tvUrl: "https://tw.tradingview.com/symbols/TWSE-2330/"
       },
       {
         id: "2317.TW",
         cnyes: "TWS:2317:STOCK",
+        twse: "tse_2317.tw",
+        yahoo: "2317.TW",
         name: "鴻海",
         code: "2317",
         market: "TW",
         marketLabel: "台股",
-        price: 219.5,
-        change: -6.0,
-        pct: -2.66,
-        prev: 225.5,
-        high: 225.5,
-        low: 218.0,
+        price: 225.0,
+        change: 5.5,
+        pct: 2.51,
+        prev: 219.5,
+        high: 225.0,
+        low: 219.0,
         digits: 1,
         prefix: "",
-        time: "12/23 13:30",
-        extLabel: "12/23 籌碼：",
-        extNote: "三大法人 +135 張（投信 +8,329・外資 -8,561・自營 +367）｜官股賣超 2,286 張居首",
+        time: "12/24 13:30",
+        quoteTs: 1798090200,
+        source: "基準快照",
+        sourcePriority: 0,
+        extLabel: "12/24 收盤：",
+        extNote: "收在全日最高 225.0 元・量 23,874 張｜本週五大電子權值股唯一逆勢收紅",
         tvUrl: "https://tw.tradingview.com/symbols/TWSE-2317/"
       },
       {
         id: "AMEX:VOO",
         cnyes: "USS:VOO:STOCK",
+        yahoo: "VOO",
         name: "VOO 標普500",
         code: "VOO",
         market: "US",
@@ -2538,6 +2585,9 @@
         digits: 2,
         prefix: "$",
         time: "12/24 05:00 TST",
+        quoteTs: 1798059600,
+        source: "基準快照",
+        sourcePriority: 0,
         postLabel: "盤後 (16:03 ET)：",
         postPrice: 675.52,
         postChg: 0.15,
@@ -2547,6 +2597,7 @@
       {
         id: "NASDAQ:TSLA",
         cnyes: "USS:TSLA:STOCK",
+        yahoo: "TSLA",
         name: "Tesla",
         code: "TSLA",
         market: "US",
@@ -2560,6 +2611,9 @@
         digits: 2,
         prefix: "$",
         time: "12/24 05:00 TST",
+        quoteTs: 1798059600,
+        source: "基準快照",
+        sourcePriority: 0,
         postLabel: "盤後 (16:51 ET)：",
         postPrice: 394.48,
         postChg: 0.46,
@@ -2569,6 +2623,7 @@
       {
         id: "NASDAQ:NVDA",
         cnyes: "USS:NVDA:STOCK",
+        yahoo: "NVDA",
         name: "NVIDIA",
         code: "NVDA",
         market: "US",
@@ -2582,6 +2637,9 @@
         digits: 2,
         prefix: "$",
         time: "12/24 05:00 TST",
+        quoteTs: 1798059600,
+        source: "基準快照",
+        sourcePriority: 0,
         postLabel: "盤後 (16:17 ET)：",
         postPrice: 140.64,
         postChg: -0.17,
@@ -2591,55 +2649,67 @@
     ];
 
     const MACRO_ITEMS = [
-      { cnyes: "GI:DJI:INDEX", label: "道瓊工業 (^DJI)", price: 50106.46, change: 325.23, pct: 0.65, prefix: "", digits: 2 },
-      { cnyes: "GI:INX:INDEX", label: "標普 500 (^GSPC)", price: 7378.44, change: 60.37, pct: 0.82, prefix: "", digits: 2 },
-      { cnyes: "GI:IXIC:INDEX", label: "那斯達克 (^IXIC)", price: 25028.96, change: 282.98, pct: 1.14, prefix: "", digits: 2 },
-      { cnyes: "GI:SOX:INDEX", label: "費城半導體 (^SOX)", price: 9831.27, change: 168.63, pct: 1.75, prefix: "", digits: 2 },
-      { cnyes: "USS:TSM:STOCK", label: "台積電 ADR (TSM)", price: 349.85, change: 2.76, pct: 0.8, prefix: "$", digits: 2 },
-      { cnyes: null, label: "美國 10Y 殖利率 (^TNX)", price: 5.016, change: 0.005, pct: 0.1, prefix: "", suffix: "%", digits: 3 },
-      { cnyes: "FX:USDTWD:FOREX", label: "美元 / 台幣", price: 33.096, change: -0.024, pct: -0.07, prefix: "", digits: 3 }
+      { cnyes: "GI:DJI:INDEX", yahoo: "^DJI", label: "道瓊工業 (^DJI)", price: 50106.46, change: 325.23, pct: 0.65, prefix: "", digits: 2, quoteTs: 1798059600, sourcePriority: 0 },
+      { cnyes: "GI:INX:INDEX", yahoo: "^GSPC", label: "標普 500 (^GSPC)", price: 7378.44, change: 60.37, pct: 0.82, prefix: "", digits: 2, quoteTs: 1798059600, sourcePriority: 0 },
+      { cnyes: "GI:IXIC:INDEX", yahoo: "^IXIC", label: "那斯達克 (^IXIC)", price: 25028.96, change: 282.98, pct: 1.14, prefix: "", digits: 2, quoteTs: 1798059600, sourcePriority: 0 },
+      { cnyes: "GI:SOX:INDEX", yahoo: "^SOX", label: "費城半導體 (^SOX)", price: 9831.27, change: 168.63, pct: 1.75, prefix: "", digits: 2, quoteTs: 1798059600, sourcePriority: 0 },
+      { cnyes: "USS:TSM:STOCK", yahoo: "TSM", label: "台積電 ADR (TSM)", price: 349.85, change: 2.76, pct: 0.8, prefix: "$", digits: 2, quoteTs: 1798059600, sourcePriority: 0 },
+      { cnyes: null, yahoo: "^TNX", label: "美國 10Y 殖利率 (^TNX)", price: 5.016, change: 0.005, pct: 0.1, prefix: "", suffix: "%", digits: 3, quoteTs: 1798059600, sourcePriority: 0 },
+      { cnyes: "FX:USDTWD:FOREX", yahoo: "TWD=X", label: "美元 / 台幣", price: 33.043, change: -0.053, pct: -0.16, prefix: "", digits: 3, quoteTs: 1798099200, sourcePriority: 0 }
     ];
 
     // =========================================================================
-    // 2. 最新重點觀察 3 檔（會自動即時更新最新價與漲跌幅）
+    // 2. 最新重點觀察 3 檔（會自動多源即時更新最新價與漲跌幅）
     // =========================================================================
     const WATCHLIST = [
       {
         id: "6446.TW",
         cnyes: "TWS:6446:STOCK",
+        twse: "tse_6446.tw",
+        yahoo: "6446.TW",
         code: "6446",
         exchange: "TWSE",
         name: "藥華藥",
         theme: "唯一收紅千金股・11月營收翻倍創高・土洋法人狂掃",
-        price: 1445.0,
-        change: 120.0,
-        pct: 9.06,
+        price: 1440.0,
+        change: -5.0,
+        pct: -0.35,
+        quoteTs: 1798090200,
+        sourcePriority: 0,
         reason: "11 月營收 31.37 億元（月增 +10.6%、年增 +101.96%）連 5 個月改寫歷史新高，前 11 月累計 257.11 億元（年增 +87.5%），前三季 EPS 18.4 元。核心新藥 Ropeg 美國銷售穩健並拓展新適應症與授權案，12/23 在 12 檔千金跌停下逆勢大漲 +9.06% 收 1,445 元創波段高（量 10,628 張），成為唯一收紅千金股；三大法人合計大買 +1,803 張（外資 +998、投信 +771、自營 +33）；僅供研究參考。",
         risk: "短線急漲乖離擴大、盤中觸及漲停 1,455 元未鎖住留上影線；淨值比處昂貴區間、殖利率偏低（約 0.18%），後續須追蹤用藥滲透率與新授權進度及平安夜量縮震盪。"
       },
       {
         id: "3596.TW",
         cnyes: "TWS:3596:STOCK",
+        twse: "tse_3596.tw",
+        yahoo: "3596.TW",
         code: "3596",
         exchange: "TWSE",
         name: "智易",
         theme: "網通 PQC＋Wi-Fi 8/50G PON・連 3 漲停・土洋同買 5,230 張",
         price: 208.0,
-        change: 18.5,
-        pct: 9.76,
+        change: 0.0,
+        pct: 0.0,
+        quoteTs: 1798090200,
+        sourcePriority: 0,
         reason: "受惠後量子密碼（PQC）與歐美電信寬頻升級（Wi-Fi 8／50G PON）需求，Q3 美國營收占比達 6 成、單季 EPS 3.46 元創歷史新高，前三季 EPS 9.96 元；11 月營收 47.12 億元（年增 +8.66%），展望 2027 年新增 4–5 家企業客戶拚雙位數成長。12/23 爆出 5 年大量 24,859 張（盤後含零股約 2.49 萬張）連拉第 3 根漲停收 208.0 元；投信大買 +3,073 張（連 6 買）、外資 +2,040 張（連 3 買），三大法人合計 +5,230 張（近 5 日 +9,495 張）；僅供研究參考。",
         risk: "近 6 個交易日急漲約 47%，短線正乖離極高且爆出巨量，留意隔日沖分點與高檔獲利了結賣壓，並須防網通同業智邦管制風波之情緒波及。"
       },
       {
         id: "7765.TW",
         cnyes: "TWS:7765:STOCK",
+        twse: "tse_7765.tw",
+        yahoo: "7765.TW",
         code: "7765",
         exchange: "TWSE",
         name: "中華資安",
-        theme: "AI 攻擊剛需＋PQC 防護・強鎖漲停 675 元創歷史新高",
-        price: 675.0,
-        change: 61.0,
-        pct: 9.93,
+        theme: "AI 攻擊剛需＋PQC 防護・12/24 衝 730 天價收 688 續創高",
+        price: 688.0,
+        change: 13.0,
+        pct: 1.93,
+        quoteTs: 1798090200,
+        sourcePriority: 0,
         reason: "中華電信旗下資安龍頭，受惠 AI 威脅升溫、Q4 專案驗收旺季與 PQC 題材發酵，11 月自結營收 2.32 億元（月增 +21.5%、年增 +29.99%）、單月 EPS 0.87 元，前 11 月營收 21.67 億元（年增 +21%）；持續性營收（SOC/MDR 等）占比達 48%、MDR 續約逾 9 成，並規劃 2027 Q1 推出 PQC 防護 WAF。12/23 逆勢強鎖漲停 675 元改寫歷史新高（成交 15,189 張，盤後約 15,462 張），主力轉買超 +477 張；僅供研究參考。",
         risk: "12/22 已列注意股（近 6 日漲逾 30%、高週轉與高券資比約 31.7%），歷史本益比逾 52 倍（以 675 元計更高），11 月營收增幅（+30%）高於淨利增幅（+8%），且 12/23 三大法人合計小賣 -287 張（外資 -314、自營 +27），嚴防處置風險與劇烈震盪。"
       }
@@ -2760,27 +2830,28 @@
     ];
 
     // 離線備援 K 線快照（正常情況會即時從鉅亨網 API 拉最新資料覆寫）
-    const FALLBACK_TW_CANDLES = {"^TWII":{"D":[{"time":"2026-08-05","open":43809.83,"high":44980.31,"low":43809.83,"close":44611.6,"volume":5687100},{"time":"2026-08-06","open":44487.94,"high":44601.24,"low":44024.32,"close":44396.7,"volume":4904700},{"time":"2026-08-07","open":44450.19,"high":44827.13,"low":43941.56,"close":44225.91,"volume":4388800},{"time":"2026-08-10","open":44540.71,"high":45219.4,"low":44540.71,"close":44928.76,"volume":4876600},{"time":"2026-08-11","open":44883.9,"high":45195.41,"low":44652.06,"close":45120.72,"volume":5060400},{"time":"2026-08-12","open":45175.7,"high":45529.48,"low":45175.7,"close":45518.07,"volume":4839900},{"time":"2026-08-13","open":45676.54,"high":46216.41,"low":45676.54,"close":46021.48,"volume":5570900},{"time":"2026-08-14","open":46103.81,"high":46402.6,"low":45798.31,"close":45811.01,"volume":5810000},{"time":"2026-08-17","open":45841.17,"high":46189.3,"low":45765.07,"close":45857.27,"volume":5099900},{"time":"2026-08-18","open":45922.4,"high":46064.09,"low":45225.42,"close":45308.68,"volume":4575200},{"time":"2026-08-19","open":45071.34,"high":45071.34,"low":44308.71,"close":44719.35,"volume":4290600},{"time":"2026-08-20","open":44942.01,"high":45160.05,"low":44446.36,"close":44933.74,"volume":4170000},{"time":"2026-08-21","open":44923.34,"high":45254.84,"low":44583.87,"close":45224.29,"volume":3779900},{"time":"2026-08-24","open":45240.3,"high":45362.3,"low":44761.88,"close":44762.32,"volume":3853700},{"time":"2026-08-25","open":44728.36,"high":45169.46,"low":44210.31,"close":45169.46,"volume":3925500},{"time":"2026-08-26","open":45157.64,"high":45878.39,"low":44925.84,"close":45832.62,"volume":4026600},{"time":"2026-08-27","open":45890.18,"high":46401.78,"low":45890.18,"close":45975.22,"volume":4494100},{"time":"2026-08-28","open":46070.83,"high":46574.52,"low":46070.83,"close":46331.45,"volume":5073800},{"time":"2026-08-31","open":46224.69,"high":46224.69,"low":45450.21,"close":46128.47,"volume":7217600},{"time":"2026-09-01","open":46177.11,"high":46948.72,"low":46081.11,"close":46948.72,"volume":5018300},{"time":"2026-09-02","open":46901.32,"high":46946.6,"low":46164.72,"close":46164.72,"volume":4100600},{"time":"2026-09-03","open":46325.48,"high":46517.45,"low":45839.36,"close":45857.66,"volume":5351000},{"time":"2026-09-04","open":45991.28,"high":46620.96,"low":45966.86,"close":46551.13,"volume":3967200},{"time":"2026-09-07","open":46724.0,"high":47429.58,"low":46724.0,"close":47326.27,"volume":4656500},{"time":"2026-09-08","open":47335.24,"high":47578.24,"low":47023.73,"close":47105.78,"volume":4458900},{"time":"2026-09-09","open":47142.74,"high":47548.26,"low":47060.78,"close":47183.36,"volume":4443100},{"time":"2026-09-10","open":47130.96,"high":47130.96,"low":46573.47,"close":46940.49,"volume":3857900},{"time":"2026-09-11","open":46651.21,"high":46651.21,"low":45942.44,"close":46184.85,"volume":3896000},{"time":"2026-09-14","open":46010.74,"high":46050.24,"low":45398.43,"close":45862.52,"volume":3400000},{"time":"2026-09-15","open":45847.27,"high":46009.85,"low":45491.97,"close":45511.49,"volume":3225500},{"time":"2026-09-16","open":45546.56,"high":46077.82,"low":45546.56,"close":45848.9,"volume":3326700},{"time":"2026-09-17","open":45936.11,"high":46874.84,"low":45936.11,"close":46288.0,"volume":4395100},{"time":"2026-09-18","open":46449.56,"high":47180.75,"low":46449.56,"close":47180.75,"volume":5651200},{"time":"2026-09-21","open":47207.3,"high":47750.98,"low":47207.3,"close":47718.84,"volume":4475500},{"time":"2026-09-22","open":47981.04,"high":48601.53,"low":47800.17,"close":47800.17,"volume":5924900},{"time":"2026-09-23","open":47894.77,"high":48341.56,"low":47894.77,"close":48157.29,"volume":4866300},{"time":"2026-09-24","open":48075.39,"high":48117.54,"low":47754.72,"close":48024.6,"volume":3540900},{"time":"2026-09-29","open":47873.89,"high":48045.13,"low":47573.09,"close":47631.96,"volume":3781300},{"time":"2026-09-30","open":47767.49,"high":48379.71,"low":47767.49,"close":47940.13,"volume":5111100},{"time":"2026-10-01","open":47961.98,"high":48353.49,"low":47893.42,"close":48353.49,"volume":5202400},{"time":"2026-10-02","open":48390.65,"high":48491.62,"low":48205.81,"close":48475.74,"volume":4714000},{"time":"2026-10-05","open":48574.95,"high":49770.66,"low":48574.95,"close":49712.04,"volume":5839900},{"time":"2026-10-06","open":49736.37,"high":49968.92,"low":49479.69,"close":49822.55,"volume":4582800},{"time":"2026-10-07","open":49857.32,"high":49966.89,"low":49567.52,"close":49806.37,"volume":4441400},{"time":"2026-10-08","open":49783.06,"high":49783.06,"low":49189.77,"close":49313.44,"volume":4264800},{"time":"2026-10-12","open":49272.08,"high":49412.9,"low":48768.82,"close":49301.96,"volume":4501500},{"time":"2026-10-13","open":49126.27,"high":49126.27,"low":48066.36,"close":48341.31,"volume":5165900},{"time":"2026-10-14","open":48382.64,"high":49059.12,"low":48382.64,"close":48625.83,"volume":5206300},{"time":"2026-10-15","open":48382.75,"high":48382.75,"low":46795.38,"close":46969.87,"volume":5582400},{"time":"2026-10-16","open":46995.03,"high":47520.6,"low":46995.03,"close":47111.26,"volume":4513000},{"time":"2026-10-19","open":46844.64,"high":46844.64,"low":46170.0,"close":46822.08,"volume":4178400},{"time":"2026-10-20","open":46712.57,"high":46967.91,"low":46163.03,"close":46292.93,"volume":3913700},{"time":"2026-10-21","open":46454.33,"high":47254.93,"low":46454.33,"close":46887.77,"volume":4161800},{"time":"2026-10-22","open":46942.75,"high":47332.18,"low":46041.43,"close":46041.43,"volume":4348200},{"time":"2026-10-27","open":46211.2,"high":46585.45,"low":45676.67,"close":46096.23,"volume":4543200},{"time":"2026-10-28","open":46402.79,"high":47060.46,"low":46402.79,"close":47035.58,"volume":3428100},{"time":"2026-10-29","open":47014.87,"high":47015.45,"low":46055.07,"close":46368.33,"volume":3837400},{"time":"2026-10-30","open":46139.79,"high":46139.79,"low":44726.26,"close":45211.83,"volume":4001100},{"time":"2026-11-02","open":45034.53,"high":45156.17,"low":44399.1,"close":44920.14,"volume":3232000},{"time":"2026-11-03","open":44481.59,"high":44614.64,"low":43191.58,"close":43307.54,"volume":4346200},{"time":"2026-11-04","open":43449.45,"high":43741.54,"low":41855.82,"close":42948.91,"volume":4641300},{"time":"2026-11-05","open":42666.13,"high":42873.81,"low":41513.57,"close":41574.72,"volume":4239400},{"time":"2026-11-06","open":38915.76,"high":40435.83,"low":37837.05,"close":39701.64,"volume":5813000},{"time":"2026-11-09","open":40347.28,"high":42349.36,"low":40347.28,"close":41661.7,"volume":3890100},{"time":"2026-11-10","open":42130.33,"high":43135.92,"low":41930.03,"close":42711.92,"volume":4766000},{"time":"2026-11-11","open":43135.76,"high":44257.15,"low":42708.05,"close":44257.15,"volume":4012900},{"time":"2026-11-12","open":44180.46,"high":44525.24,"low":42943.5,"close":43091.87,"volume":5242800},{"time":"2026-11-13","open":43719.75,"high":44489.48,"low":43534.12,"close":43675.12,"volume":4605600},{"time":"2026-11-16","open":43512.42,"high":43512.42,"low":41040.08,"close":41040.08,"volume":4285200},{"time":"2026-11-17","open":40546.64,"high":41533.84,"low":39786.45,"close":40092.11,"volume":4545600},{"time":"2026-11-18","open":40720.09,"high":40938.2,"low":39260.99,"close":40194.91,"volume":4771900},{"time":"2026-11-19","open":40145.73,"high":40315.53,"low":38259.7,"close":38426.89,"volume":4766300},{"time":"2026-11-20","open":37646.13,"high":37646.13,"low":35738.68,"close":36033.29,"volume":4978400},{"time":"2026-11-23","open":35899.48,"high":37108.2,"low":35442.41,"close":36811.89,"volume":5382100},{"time":"2026-11-24","open":39148.91,"high":40180.38,"low":39148.91,"close":40122.35,"volume":3009800},{"time":"2026-11-25","open":39983.91,"high":39983.91,"low":36681.9,"close":38195.43,"volume":4999900},{"time":"2026-11-26","open":38435.99,"high":39459.95,"low":38435.99,"close":39151.81,"volume":3998400},{"time":"2026-11-27","open":39168.57,"high":39495.41,"low":38890.53,"close":39308.08,"volume":3383700},{"time":"2026-11-30","open":39904.07,"high":41208.27,"low":39904.07,"close":41119.55,"volume":5056900},{"time":"2026-12-01","open":41118.57,"high":42291.2,"low":41118.57,"close":41540.04,"volume":4794500},{"time":"2026-12-02","open":42262.38,"high":42655.36,"low":40884.15,"close":41252.01,"volume":4774200},{"time":"2026-12-03","open":41212.15,"high":42212.98,"low":41034.21,"close":42043.09,"volume":3821700},{"time":"2026-12-04","open":42348.64,"high":42466.63,"low":40937.9,"close":40963.46,"volume":3674700},{"time":"2026-12-07","open":40456.67,"high":40456.67,"low":38886.28,"close":38886.28,"volume":3063600},{"time":"2026-12-08","open":38663.35,"high":39253.95,"low":38243.98,"close":38976.81,"volume":2763400},{"time":"2026-12-09","open":38756.66,"high":38967.33,"low":38323.2,"close":38633.29,"volume":2677200},{"time":"2026-12-10","open":39108.59,"high":39600.83,"low":38738.29,"close":38880.12,"volume":2870900},{"time":"2026-12-11","open":37758.85,"high":37758.85,"low":36743.82,"close":36814.39,"volume":3048700},{"time":"2026-12-14","open":37321.96,"high":37811.58,"low":36908.37,"close":37028.17,"volume":3228100},{"time":"2026-12-15","open":36560.97,"high":36694.53,"low":35980.87,"close":36102.06,"volume":0},{"time":"2026-12-16","open":35875.92,"high":36947.41,"low":34847.88,"close":36866.52,"volume":4722977},{"time":"2026-12-17","open":37487.85,"high":38411.45,"low":37487.85,"close":38267.23,"volume":3666816},{"time":"2026-12-18","open":39030.44,"high":39409.04,"low":38131.29,"close":38437.38,"volume":4499221},{"time":"2026-12-21","open":38879.71,"high":39621.2,"low":38759.42,"close":39520.69,"volume":4224972},{"time":"2026-12-22","open":39224.14,"high":39538.62,"low":38549.58,"close":38667.49,"volume":3956008},{"time":"2026-12-23","open":38658.49,"high":38658.49,"low":37263.14,"close":37271.13,"volume":4008386}]},"006208.TW":{"D":[{"time":"2026-08-06","open":236.85,"high":237.6,"low":234.8,"close":236.55,"volume":3512245},{"time":"2026-08-07","open":237.15,"high":237.9,"low":233.7,"close":235.35,"volume":1514244},{"time":"2026-08-10","open":238.0,"high":240.0,"low":237.35,"close":238.7,"volume":2260972},{"time":"2026-08-11","open":237.5,"high":239.45,"low":236.45,"close":238.9,"volume":1422671},{"time":"2026-08-12","open":239.95,"high":241.5,"low":239.15,"close":240.9,"volume":3968615},{"time":"2026-08-13","open":244.1,"high":245.15,"low":243.5,"close":244.4,"volume":3179168},{"time":"2026-08-14","open":245.4,"high":246.0,"low":242.8,"close":243.45,"volume":1183816},{"time":"2026-08-17","open":243.5,"high":245.0,"low":243.0,"close":244.05,"volume":2018090},{"time":"2026-08-18","open":243.8,"high":243.85,"low":239.85,"close":240.7,"volume":1962986},{"time":"2026-08-19","open":236.2,"high":237.4,"low":235.05,"close":236.75,"volume":2235292},{"time":"2026-08-20","open":238.25,"high":238.45,"low":235.85,"close":237.85,"volume":1145157},{"time":"2026-08-21","open":237.8,"high":239.7,"low":236.4,"close":239.3,"volume":839129},{"time":"2026-08-24","open":239.4,"high":240.0,"low":237.95,"close":238.2,"volume":994194},{"time":"2026-08-25","open":235.85,"high":239.45,"low":234.6,"close":239.45,"volume":1542654},{"time":"2026-08-26","open":238.75,"high":243.2,"low":238.15,"close":242.85,"volume":1616113},{"time":"2026-08-27","open":243.4,"high":245.3,"low":242.9,"close":243.15,"volume":1568261},{"time":"2026-08-28","open":244.9,"high":245.8,"low":244.25,"close":245.1,"volume":1826161},{"time":"2026-08-31","open":242.45,"high":243.5,"low":240.5,"close":242.9,"volume":1918026},{"time":"2026-09-01","open":244.85,"high":248.85,"low":244.85,"close":248.35,"volume":2524881},{"time":"2026-09-02","open":247.2,"high":247.2,"low":244.45,"close":245.2,"volume":1764642},{"time":"2026-09-03","open":245.2,"high":246.2,"low":243.35,"close":243.8,"volume":1400546},{"time":"2026-09-04","open":246.4,"high":247.5,"low":245.0,"close":247.25,"volume":1330710},{"time":"2026-09-07","open":249.95,"high":252.2,"low":249.5,"close":251.65,"volume":3287793},{"time":"2026-09-08","open":251.7,"high":253.35,"low":250.05,"close":250.05,"volume":1995009},{"time":"2026-09-09","open":251.9,"high":253.1,"low":250.3,"close":250.3,"volume":1511025},{"time":"2026-09-10","open":249.0,"high":249.8,"low":248.0,"close":249.55,"volume":1444785},{"time":"2026-09-11","open":246.2,"high":246.75,"low":244.65,"close":246.1,"volume":2103680},{"time":"2026-09-14","open":242.9,"high":245.4,"low":242.25,"close":244.65,"volume":1572056},{"time":"2026-09-15","open":244.4,"high":245.0,"low":243.2,"close":243.5,"volume":1517838},{"time":"2026-09-16","open":243.5,"high":246.2,"low":243.25,"close":244.6,"volume":1875854},{"time":"2026-09-17","open":247.45,"high":250.0,"low":247.1,"close":247.4,"volume":1128934},{"time":"2026-09-18","open":250.55,"high":251.55,"low":249.2,"close":251.2,"volume":3323306},{"time":"2026-09-21","open":252.05,"high":254.95,"low":252.05,"close":254.7,"volume":1937835},{"time":"2026-09-22","open":258.75,"high":259.7,"low":255.5,"close":255.7,"volume":2029948},{"time":"2026-09-23","open":257.15,"high":258.6,"low":256.7,"close":257.0,"volume":1085423},{"time":"2026-09-24","open":256.5,"high":256.85,"low":255.55,"close":256.85,"volume":768391},{"time":"2026-09-29","open":256.2,"high":256.8,"low":254.5,"close":255.2,"volume":2644512},{"time":"2026-09-30","open":257.6,"high":258.75,"low":256.3,"close":256.3,"volume":1878677},{"time":"2026-10-01","open":256.4,"high":258.4,"low":256.25,"close":258.25,"volume":1328470},{"time":"2026-10-02","open":258.2,"high":258.7,"low":257.5,"close":258.3,"volume":2013628},{"time":"2026-10-05","open":264.85,"high":265.95,"low":264.15,"close":265.35,"volume":4097310},{"time":"2026-10-06","open":266.3,"high":266.65,"low":264.65,"close":265.9,"volume":2603734},{"time":"2026-10-07","open":265.7,"high":266.35,"low":265.15,"close":265.6,"volume":1137989},{"time":"2026-10-08","open":263.45,"high":264.5,"low":263.0,"close":263.4,"volume":1364503},{"time":"2026-10-12","open":260.85,"high":263.4,"low":259.8,"close":263.15,"volume":2999787},{"time":"2026-10-13","open":257.75,"high":259.25,"low":256.7,"close":257.85,"volume":5987723},{"time":"2026-10-14","open":257.9,"high":260.6,"low":257.9,"close":258.7,"volume":1314180},{"time":"2026-10-15","open":251.45,"high":252.4,"low":249.85,"close":250.1,"volume":7881013},{"time":"2026-10-16","open":250.8,"high":251.7,"low":250.0,"close":250.35,"volume":2187232},{"time":"2026-10-19","open":246.45,"high":248.15,"low":245.65,"close":247.9,"volume":4750565},{"time":"2026-10-20","open":246.9,"high":248.6,"low":245.3,"close":245.3,"volume":3065244},{"time":"2026-10-21","open":248.85,"high":250.05,"low":246.65,"close":247.6,"volume":1270017},{"time":"2026-10-22","open":248.95,"high":249.9,"low":244.7,"close":244.85,"volume":1926821},{"time":"2026-10-23","open":244.85,"high":244.85,"low":244.85,"close":244.85,"volume":0},{"time":"2026-10-27","open":247.75,"high":247.75,"low":242.95,"close":244.6,"volume":5119235},{"time":"2026-10-28","open":248.6,"high":249.05,"low":247.3,"close":249.05,"volume":2165233},{"time":"2026-10-29","open":248.45,"high":249.0,"low":244.6,"close":245.75,"volume":3798279},{"time":"2026-10-30","open":240.25,"high":241.7,"low":238.25,"close":240.75,"volume":6341902},{"time":"2026-11-02","open":237.2,"high":239.5,"low":236.95,"close":238.65,"volume":6038067},{"time":"2026-11-03","open":235.7,"high":236.9,"low":230.3,"close":230.55,"volume":8706084},{"time":"2026-11-04","open":232.9,"high":232.9,"low":223.5,"close":228.55,"volume":7507790},{"time":"2026-11-05","open":228.15,"high":228.85,"low":222.2,"close":222.55,"volume":8119829},{"time":"2026-11-06","open":203.0,"high":217.7,"low":201.1,"close":210.1,"volume":17697847},{"time":"2026-11-09","open":217.8,"high":226.75,"low":217.3,"close":223.6,"volume":6177231},{"time":"2026-11-10","open":228.5,"high":230.25,"low":224.1,"close":228.9,"volume":4602931},{"time":"2026-11-11","open":231.7,"high":236.6,"low":229.0,"close":236.6,"volume":2587165},{"time":"2026-11-12","open":237.2,"high":238.8,"low":231.15,"close":231.95,"volume":3178984},{"time":"2026-11-13","open":236.05,"high":239.75,"low":234.3,"close":235.05,"volume":4762742},{"time":"2026-11-16","open":232.05,"high":232.7,"low":220.85,"close":220.85,"volume":11827084},{"time":"2026-11-17","open":213.0,"high":220.0,"low":210.05,"close":211.9,"volume":7218596},{"time":"2026-11-18","open":216.5,"high":216.5,"low":208.05,"close":212.0,"volume":4104302},{"time":"2026-11-19","open":211.65,"high":212.95,"low":202.2,"close":202.65,"volume":6382650},{"time":"2026-11-20","open":196.8,"high":198.6,"low":188.2,"close":189.8,"volume":15748988},{"time":"2026-11-23","open":188.8,"high":197.0,"low":188.75,"close":195.55,"volume":9320490},{"time":"2026-11-24","open":215.1,"high":215.1,"low":213.5,"close":215.1,"volume":8223439},{"time":"2026-11-25","open":205.05,"high":206.35,"low":194.1,"close":203.15,"volume":7637042},{"time":"2026-11-26","open":205.5,"high":209.8,"low":204.35,"close":208.75,"volume":4423053},{"time":"2026-11-27","open":208.9,"high":209.4,"low":206.4,"close":208.0,"volume":1818306},{"time":"2026-11-30","open":214.5,"high":218.9,"low":212.8,"close":217.35,"volume":3978927},{"time":"2026-12-01","open":218.0,"high":224.15,"low":217.75,"close":220.3,"volume":4926582},{"time":"2026-12-02","open":224.95,"high":225.5,"low":217.75,"close":219.5,"volume":1833641},{"time":"2026-12-03","open":219.25,"high":223.8,"low":218.45,"close":223.25,"volume":2758049},{"time":"2026-12-04","open":224.0,"high":224.85,"low":217.2,"close":217.3,"volume":2591794},{"time":"2026-12-07","open":210.7,"high":211.9,"low":206.3,"close":206.3,"volume":5522650},{"time":"2026-12-08","open":203.7,"high":207.15,"low":202.9,"close":205.8,"volume":3443573},{"time":"2026-12-09","open":203.0,"high":205.5,"low":202.1,"close":203.1,"volume":2613491},{"time":"2026-12-10","open":208.0,"high":208.5,"low":204.1,"close":205.65,"volume":1983132},{"time":"2026-12-11","open":198.05,"high":198.05,"low":193.15,"close":193.7,"volume":9302918},{"time":"2026-12-14","open":199.2,"high":199.85,"low":195.1,"close":195.95,"volume":8186738},{"time":"2026-12-15","open":193.0,"high":193.75,"low":190.3,"close":191.4,"volume":4507047},{"time":"2026-12-16","open":189.0,"high":194.7,"low":184.7,"close":194.25,"volume":10624000},{"time":"2026-12-17","open":198.1,"high":202.25,"low":198.1,"close":202.15,"volume":5824000},{"time":"2026-12-18","open":207.2,"high":208.4,"low":201.4,"close":202.55,"volume":7234000},{"time":"2026-12-21","open":206.3,"high":210.0,"low":205.2,"close":209.8,"volume":4483000},{"time":"2026-12-22","open":207.7,"high":208.85,"low":203.35,"close":203.55,"volume":3400000},{"time":"2026-12-23","open":203.4,"high":203.4,"low":195.9,"close":196.15,"volume":5573000}]},"2330.TW":{"D":[{"time":"2026-08-06","open":2395.0,"high":2395.0,"low":2360.0,"close":2365.0,"volume":22943128},{"time":"2026-08-07","open":2390.0,"high":2395.0,"low":2355.0,"close":2370.0,"volume":21959343},{"time":"2026-08-10","open":2390.0,"high":2410.0,"low":2380.0,"close":2380.0,"volume":18892633},{"time":"2026-08-11","open":2390.0,"high":2405.0,"low":2375.0,"close":2395.0,"volume":15907911},{"time":"2026-08-12","open":2405.0,"high":2415.0,"low":2390.0,"close":2415.0,"volume":17709219},{"time":"2026-08-13","open":2440.0,"high":2445.0,"low":2425.0,"close":2435.0,"volume":21187598},{"time":"2026-08-14","open":2435.0,"high":2440.0,"low":2395.0,"close":2395.0,"volume":18950570},{"time":"2026-08-17","open":2410.0,"high":2420.0,"low":2390.0,"close":2400.0,"volume":12531972},{"time":"2026-08-18","open":2415.0,"high":2415.0,"low":2375.0,"close":2380.0,"volume":17294892},{"time":"2026-08-19","open":2340.0,"high":2355.0,"low":2335.0,"close":2350.0,"volume":20098985},{"time":"2026-08-20","open":2365.0,"high":2375.0,"low":2350.0,"close":2375.0,"volume":15159960},{"time":"2026-08-21","open":2375.0,"high":2410.0,"low":2365.0,"close":2410.0,"volume":15768427},{"time":"2026-08-24","open":2410.0,"high":2410.0,"low":2375.0,"close":2375.0,"volume":10658045},{"time":"2026-08-25","open":2355.0,"high":2400.0,"low":2350.0,"close":2400.0,"volume":12843032},{"time":"2026-08-26","open":2375.0,"high":2425.0,"low":2375.0,"close":2415.0,"volume":17662672},{"time":"2026-08-27","open":2430.0,"high":2435.0,"low":2410.0,"close":2410.0,"volume":16247745},{"time":"2026-08-28","open":2440.0,"high":2445.0,"low":2410.0,"close":2420.0,"volume":13601211},{"time":"2026-08-31","open":2395.0,"high":2405.0,"low":2375.0,"close":2405.0,"volume":27171787},{"time":"2026-09-01","open":2395.0,"high":2440.0,"low":2390.0,"close":2440.0,"volume":17216484},{"time":"2026-09-02","open":2415.0,"high":2420.0,"low":2385.0,"close":2385.0,"volume":19825721},{"time":"2026-09-03","open":2385.0,"high":2400.0,"low":2380.0,"close":2390.0,"volume":12602565},{"time":"2026-09-04","open":2415.0,"high":2415.0,"low":2390.0,"close":2410.0,"volume":13232996},{"time":"2026-09-07","open":2435.0,"high":2460.0,"low":2430.0,"close":2460.0,"volume":22426044},{"time":"2026-09-08","open":2465.0,"high":2505.0,"low":2460.0,"close":2470.0,"volume":25823278},{"time":"2026-09-09","open":2480.0,"high":2490.0,"low":2460.0,"close":2465.0,"volume":15619432},{"time":"2026-09-10","open":2445.0,"high":2455.0,"low":2435.0,"close":2450.0,"volume":17578157},{"time":"2026-09-11","open":2430.0,"high":2430.0,"low":2405.0,"close":2410.0,"volume":18149016},{"time":"2026-09-14","open":2385.0,"high":2395.0,"low":2380.0,"close":2380.0,"volume":18265116},{"time":"2026-09-15","open":2405.0,"high":2405.0,"low":2380.0,"close":2385.0,"volume":13515970},{"time":"2026-09-16","open":2375.0,"high":2395.0,"low":2375.0,"close":2380.0,"volume":17989104},{"time":"2026-09-17","open":2405.0,"high":2445.0,"low":2400.0,"close":2425.0,"volume":16009127},{"time":"2026-09-18","open":2460.0,"high":2460.0,"low":2435.0,"close":2460.0,"volume":35352856},{"time":"2026-09-21","open":2445.0,"high":2485.0,"low":2445.0,"close":2480.0,"volume":14553960},{"time":"2026-09-22","open":2505.0,"high":2510.0,"low":2460.0,"close":2460.0,"volume":18940740},{"time":"2026-09-23","open":2475.0,"high":2505.0,"low":2475.0,"close":2500.0,"volume":20406553},{"time":"2026-09-24","open":2480.0,"high":2490.0,"low":2470.0,"close":2475.0,"volume":13043734},{"time":"2026-09-29","open":2475.0,"high":2495.0,"low":2475.0,"close":2475.0,"volume":24637205},{"time":"2026-09-30","open":2495.0,"high":2510.0,"low":2480.0,"close":2480.0,"volume":30527318},{"time":"2026-10-01","open":2490.0,"high":2510.0,"low":2485.0,"close":2510.0,"volume":18598594},{"time":"2026-10-02","open":2505.0,"high":2515.0,"low":2495.0,"close":2500.0,"volume":13944020},{"time":"2026-10-05","open":2550.0,"high":2580.0,"low":2545.0,"close":2575.0,"volume":24042447},{"time":"2026-10-06","open":2575.0,"high":2590.0,"low":2565.0,"close":2585.0,"volume":18510024},{"time":"2026-10-07","open":2565.0,"high":2585.0,"low":2560.0,"close":2585.0,"volume":14466183},{"time":"2026-10-08","open":2550.0,"high":2575.0,"low":2550.0,"close":2550.0,"volume":20325120},{"time":"2026-10-12","open":2510.0,"high":2550.0,"low":2510.0,"close":2540.0,"volume":20448010},{"time":"2026-10-13","open":2500.0,"high":2510.0,"low":2490.0,"close":2490.0,"volume":34572010},{"time":"2026-10-14","open":2505.0,"high":2535.0,"low":2490.0,"close":2490.0,"volume":23305802},{"time":"2026-10-15","open":2420.0,"high":2450.0,"low":2420.0,"close":2440.0,"volume":48190233},{"time":"2026-10-16","open":2430.0,"high":2445.0,"low":2420.0,"close":2420.0,"volume":33490270},{"time":"2026-10-19","open":2395.0,"high":2420.0,"low":2390.0,"close":2420.0,"volume":23696850},{"time":"2026-10-20","open":2400.0,"high":2415.0,"low":2395.0,"close":2405.0,"volume":17099557},{"time":"2026-10-21","open":2425.0,"high":2435.0,"low":2400.0,"close":2420.0,"volume":22321809},{"time":"2026-10-22","open":2435.0,"high":2435.0,"low":2385.0,"close":2385.0,"volume":22930116},{"time":"2026-10-23","open":2385.0,"high":2385.0,"low":2385.0,"close":2385.0,"volume":0},{"time":"2026-10-27","open":2380.0,"high":2405.0,"low":2380.0,"close":2400.0,"volume":33964182},{"time":"2026-10-28","open":2420.0,"high":2430.0,"low":2410.0,"close":2425.0,"volume":19880613},{"time":"2026-10-29","open":2420.0,"high":2425.0,"low":2390.0,"close":2415.0,"volume":16872114},{"time":"2026-10-30","open":2380.0,"high":2380.0,"low":2360.0,"close":2370.0,"volume":29664858},{"time":"2026-11-02","open":2310.0,"high":2345.0,"low":2310.0,"close":2330.0,"volume":34382586},{"time":"2026-11-03","open":2300.0,"high":2335.0,"low":2280.0,"close":2295.0,"volume":36998754},{"time":"2026-11-04","open":2320.0,"high":2320.0,"low":2235.0,"close":2260.0,"volume":45456849},{"time":"2026-11-05","open":2250.0,"high":2285.0,"low":2235.0,"close":2240.0,"volume":36863278},{"time":"2026-11-06","open":2020.0,"high":2195.0,"low":2020.0,"close":2135.0,"volume":97176862},{"time":"2026-11-09","open":2210.0,"high":2290.0,"low":2190.0,"close":2235.0,"volume":41529425},{"time":"2026-11-10","open":2265.0,"high":2285.0,"low":2230.0,"close":2285.0,"volume":34242582},{"time":"2026-11-11","open":2330.0,"high":2395.0,"low":2305.0,"close":2395.0,"volume":30510771},{"time":"2026-11-12","open":2385.0,"high":2395.0,"low":2330.0,"close":2340.0,"volume":29205152},{"time":"2026-11-13","open":2375.0,"high":2390.0,"low":2340.0,"close":2350.0,"volume":28844142},{"time":"2026-11-16","open":2340.0,"high":2350.0,"low":2215.0,"close":2215.0,"volume":44330597},{"time":"2026-11-17","open":2195.0,"high":2270.0,"low":2155.0,"close":2170.0,"volume":54811661},{"time":"2026-11-18","open":2200.0,"high":2210.0,"low":2150.0,"close":2175.0,"volume":42413873},{"time":"2026-11-19","open":2165.0,"high":2190.0,"low":2085.0,"close":2100.0,"volume":48513997},{"time":"2026-11-20","open":2035.0,"high":2060.0,"low":1970.0,"close":2000.0,"volume":75539460},{"time":"2026-11-23","open":1990.0,"high":2050.0,"low":1970.0,"close":2030.0,"volume":65308337},{"time":"2026-11-24","open":2230.0,"high":2230.0,"low":2230.0,"close":2230.0,"volume":10842942},{"time":"2026-11-25","open":2150.0,"high":2170.0,"low":2020.0,"close":2150.0,"volume":79902880},{"time":"2026-11-26","open":2150.0,"high":2170.0,"low":2120.0,"close":2145.0,"volume":42245442},{"time":"2026-11-27","open":2145.0,"high":2180.0,"low":2135.0,"close":2180.0,"volume":37731063},{"time":"2026-11-30","open":2225.0,"high":2295.0,"low":2205.0,"close":2280.0,"volume":57542449},{"time":"2026-12-01","open":2270.0,"high":2335.0,"low":2270.0,"close":2280.0,"volume":37713437},{"time":"2026-12-02","open":2340.0,"high":2350.0,"low":2280.0,"close":2310.0,"volume":28001046},{"time":"2026-12-03","open":2300.0,"high":2330.0,"low":2280.0,"close":2315.0,"volume":23715527},{"time":"2026-12-04","open":2330.0,"high":2335.0,"low":2255.0,"close":2260.0,"volume":26863958},{"time":"2026-12-07","open":2215.0,"high":2235.0,"low":2140.0,"close":2140.0,"volume":31219153},{"time":"2026-12-08","open":2125.0,"high":2150.0,"low":2105.0,"close":2130.0,"volume":36599794},{"time":"2026-12-09","open":2110.0,"high":2135.0,"low":2100.0,"close":2120.0,"volume":24644380},{"time":"2026-12-10","open":2160.0,"high":2160.0,"low":2110.0,"close":2110.0,"volume":23894428},{"time":"2026-12-11","open":2010.0,"high":2035.0,"low":2000.0,"close":2010.0,"volume":32852446},{"time":"2026-12-14","open":2045.0,"high":2080.0,"low":2030.0,"close":2050.0,"volume":26770209},{"time":"2026-12-15","open":2000.0,"high":2015.0,"low":1995.0,"close":2000.0,"volume":35017869},{"time":"2026-12-16","open":1980.0,"high":2025.0,"low":1960.0,"close":2020.0,"volume":41137000},{"time":"2026-12-17","open":2080.0,"high":2105.0,"low":2060.0,"close":2090.0,"volume":34042000},{"time":"2026-12-18","open":2155.0,"high":2165.0,"low":2105.0,"close":2125.0,"volume":54350000},{"time":"2026-12-21","open":2160.0,"high":2200.0,"low":2145.0,"close":2195.0,"volume":28842000},{"time":"2026-12-22","open":2165.0,"high":2180.0,"low":2135.0,"close":2145.0,"volume":23705000},{"time":"2026-12-23","open":2125.0,"high":2135.0,"low":2060.0,"close":2065.0,"volume":23877000}]},"2317.TW":{"D":[{"time":"2026-08-06","open":258.5,"high":265.0,"low":257.5,"close":264.5,"volume":79995760},{"time":"2026-08-07","open":265.5,"high":267.0,"low":258.0,"close":260.0,"volume":37720298},{"time":"2026-08-10","open":262.5,"high":266.5,"low":262.0,"close":264.5,"volume":33745681},{"time":"2026-08-11","open":266.0,"high":266.0,"low":260.5,"close":263.0,"volume":24024583},{"time":"2026-08-12","open":264.5,"high":270.5,"low":264.0,"close":270.0,"volume":58028203},{"time":"2026-08-13","open":274.5,"high":274.5,"low":261.0,"close":262.0,"volume":92698114},{"time":"2026-08-14","open":262.0,"high":264.5,"low":257.5,"close":259.5,"volume":49247604},{"time":"2026-08-17","open":259.5,"high":261.0,"low":255.0,"close":255.0,"volume":34360164},{"time":"2026-08-18","open":255.0,"high":256.5,"low":247.5,"close":249.0,"volume":48047465},{"time":"2026-08-19","open":245.0,"high":247.0,"low":242.5,"close":245.0,"volume":34855147},{"time":"2026-08-20","open":250.5,"high":250.5,"low":244.0,"close":246.5,"volume":25739687},{"time":"2026-08-21","open":245.0,"high":247.0,"low":243.0,"close":245.5,"volume":24150184},{"time":"2026-08-24","open":246.0,"high":246.5,"low":243.5,"close":243.5,"volume":22420689},{"time":"2026-08-25","open":242.0,"high":243.5,"low":238.0,"close":243.0,"volume":35368212},{"time":"2026-08-26","open":243.0,"high":248.0,"low":241.5,"close":246.5,"volume":23533805},{"time":"2026-08-27","open":248.5,"high":256.5,"low":248.5,"close":252.0,"volume":40754846},{"time":"2026-08-28","open":255.5,"high":256.5,"low":251.0,"close":253.0,"volume":30726342},{"time":"2026-08-31","open":249.5,"high":251.0,"low":246.0,"close":250.0,"volume":34461565},{"time":"2026-09-01","open":253.0,"high":256.0,"low":251.0,"close":256.0,"volume":29000052},{"time":"2026-09-02","open":253.0,"high":255.0,"low":250.5,"close":251.0,"volume":27815114},{"time":"2026-09-03","open":253.5,"high":254.5,"low":247.5,"close":247.5,"volume":28712515},{"time":"2026-09-04","open":252.5,"high":256.0,"low":251.0,"close":256.0,"volume":47689189},{"time":"2026-09-07","open":258.5,"high":259.0,"low":252.5,"close":256.0,"volume":33150225},{"time":"2026-09-08","open":256.0,"high":256.0,"low":250.0,"close":251.5,"volume":38876753},{"time":"2026-09-09","open":250.5,"high":254.0,"low":250.5,"close":252.0,"volume":19302475},{"time":"2026-09-10","open":250.5,"high":252.0,"low":247.5,"close":251.0,"volume":38203448},{"time":"2026-09-11","open":247.5,"high":249.5,"low":247.0,"close":248.0,"volume":23496234},{"time":"2026-09-14","open":244.5,"high":249.5,"low":243.5,"close":248.5,"volume":21657156},{"time":"2026-09-15","open":247.5,"high":250.0,"low":246.5,"close":246.5,"volume":15351327},{"time":"2026-09-16","open":247.5,"high":248.5,"low":246.0,"close":248.0,"volume":19283592},{"time":"2026-09-17","open":249.5,"high":253.5,"low":249.5,"close":250.5,"volume":25821424},{"time":"2026-09-18","open":252.5,"high":253.0,"low":249.0,"close":250.5,"volume":43948586},{"time":"2026-09-21","open":251.5,"high":252.0,"low":249.0,"close":250.0,"volume":16241779},{"time":"2026-09-22","open":252.0,"high":254.0,"low":250.5,"close":253.0,"volume":37641805},{"time":"2026-09-23","open":255.0,"high":257.0,"low":255.0,"close":256.0,"volume":34725599},{"time":"2026-09-24","open":253.0,"high":253.0,"low":249.5,"close":250.5,"volume":33005343},{"time":"2026-09-29","open":247.0,"high":254.0,"low":247.0,"close":250.5,"volume":30194485},{"time":"2026-09-30","open":253.5,"high":254.0,"low":251.5,"close":251.5,"volume":26479984},{"time":"2026-10-01","open":253.0,"high":254.0,"low":250.5,"close":254.0,"volume":26107736},{"time":"2026-10-02","open":253.0,"high":253.0,"low":250.5,"close":251.0,"volume":28438643},{"time":"2026-10-05","open":254.0,"high":256.0,"low":253.5,"close":254.0,"volume":45308142},{"time":"2026-10-06","open":263.0,"high":266.5,"low":253.5,"close":256.0,"volume":94845143},{"time":"2026-10-07","open":254.0,"high":254.5,"low":251.5,"close":252.0,"volume":35038733},{"time":"2026-10-08","open":251.0,"high":251.0,"low":249.0,"close":249.0,"volume":38527797},{"time":"2026-10-12","open":245.0,"high":246.0,"low":243.5,"close":244.5,"volume":49946827},{"time":"2026-10-13","open":243.5,"high":243.5,"low":239.0,"close":240.0,"volume":42787127},{"time":"2026-10-14","open":241.5,"high":246.0,"low":241.0,"close":243.0,"volume":33318073},{"time":"2026-10-15","open":240.0,"high":240.0,"low":238.0,"close":239.5,"volume":46505020},{"time":"2026-10-16","open":241.5,"high":247.0,"low":240.5,"close":244.0,"volume":49281775},{"time":"2026-10-19","open":242.0,"high":242.5,"low":238.5,"close":239.5,"volume":29320258},{"time":"2026-10-20","open":238.0,"high":244.5,"low":237.0,"close":241.5,"volume":26245878},{"time":"2026-10-21","open":244.5,"high":250.0,"low":244.5,"close":250.0,"volume":53398911},{"time":"2026-10-22","open":249.5,"high":250.5,"low":244.5,"close":245.0,"volume":25993324},{"time":"2026-10-23","open":245.0,"high":245.0,"low":245.0,"close":245.0,"volume":0},{"time":"2026-10-27","open":246.5,"high":248.5,"low":244.0,"close":247.5,"volume":52105881},{"time":"2026-10-28","open":248.0,"high":252.0,"low":246.5,"close":251.5,"volume":41376675},{"time":"2026-10-29","open":250.0,"high":253.5,"low":247.0,"close":248.0,"volume":20886437},{"time":"2026-10-30","open":245.0,"high":246.0,"low":240.0,"close":245.5,"volume":32648508},{"time":"2026-11-02","open":244.5,"high":252.0,"low":242.5,"close":251.0,"volume":48353582},{"time":"2026-11-03","open":249.0,"high":250.0,"low":243.5,"close":245.5,"volume":43373371},{"time":"2026-11-04","open":247.5,"high":247.5,"low":236.5,"close":240.0,"volume":60200063},{"time":"2026-11-05","open":239.0,"high":241.5,"low":234.0,"close":235.0,"volume":48133408},{"time":"2026-11-06","open":213.0,"high":227.5,"low":212.5,"close":224.5,"volume":87159797},{"time":"2026-11-09","open":226.5,"high":246.0,"low":226.5,"close":239.0,"volume":48027860},{"time":"2026-11-10","open":244.0,"high":247.5,"low":238.5,"close":241.5,"volume":44617564},{"time":"2026-11-11","open":241.5,"high":242.5,"low":236.0,"close":242.0,"volume":23848767},{"time":"2026-11-12","open":239.5,"high":245.0,"low":239.0,"close":240.0,"volume":27821008},{"time":"2026-11-13","open":244.0,"high":244.5,"low":238.0,"close":241.0,"volume":40256947},{"time":"2026-11-16","open":238.0,"high":238.0,"low":217.5,"close":218.5,"volume":75859436},{"time":"2026-11-17","open":217.0,"high":227.5,"low":215.0,"close":219.0,"volume":52986698},{"time":"2026-11-18","open":222.0,"high":224.5,"low":215.0,"close":221.0,"volume":39482866},{"time":"2026-11-19","open":221.0,"high":225.5,"low":217.0,"close":220.5,"volume":50049127},{"time":"2026-11-20","open":215.0,"high":217.0,"low":208.0,"close":210.0,"volume":67371224},{"time":"2026-11-23","open":205.0,"high":214.5,"low":205.0,"close":206.0,"volume":78567392},{"time":"2026-11-24","open":226.5,"high":226.5,"low":226.5,"close":226.5,"volume":18736877},{"time":"2026-11-25","open":211.0,"high":214.0,"low":204.0,"close":206.5,"volume":88429961},{"time":"2026-11-26","open":208.5,"high":220.0,"low":208.0,"close":216.5,"volume":48539397},{"time":"2026-11-27","open":217.5,"high":222.0,"low":216.0,"close":219.0,"volume":28588034},{"time":"2026-11-30","open":225.0,"high":227.5,"low":219.5,"close":227.5,"volume":72215674},{"time":"2026-12-01","open":226.0,"high":228.5,"low":224.0,"close":226.5,"volume":34734839},{"time":"2026-12-02","open":230.0,"high":235.0,"low":223.0,"close":224.0,"volume":32168584},{"time":"2026-12-03","open":223.0,"high":229.0,"low":223.0,"close":228.0,"volume":25304553},{"time":"2026-12-04","open":229.0,"high":229.5,"low":223.0,"close":223.0,"volume":22632955},{"time":"2026-12-07","open":220.0,"high":220.0,"low":213.0,"close":214.0,"volume":31038410},{"time":"2026-12-08","open":212.0,"high":218.0,"low":211.0,"close":217.0,"volume":30527021},{"time":"2026-12-09","open":214.5,"high":218.5,"low":213.0,"close":215.5,"volume":21132247},{"time":"2026-12-10","open":218.0,"high":219.5,"low":213.0,"close":213.0,"volume":24877483},{"time":"2026-12-11","open":209.5,"high":211.0,"low":206.0,"close":206.0,"volume":32616581},{"time":"2026-12-14","open":209.0,"high":211.0,"low":206.5,"close":209.0,"volume":22793774},{"time":"2026-12-15","open":206.0,"high":209.5,"low":205.0,"close":206.0,"volume":25835028},{"time":"2026-12-16","open":202.0,"high":212.0,"low":201.0,"close":212.0,"volume":51137000},{"time":"2026-12-17","open":215.0,"high":218.0,"low":213.5,"close":216.0,"volume":25458000},{"time":"2026-12-18","open":220.5,"high":222.5,"low":217.5,"close":222.5,"volume":52121000},{"time":"2026-12-21","open":222.0,"high":228.0,"low":220.0,"close":228.0,"volume":32640000},{"time":"2026-12-22","open":227.0,"high":228.0,"low":223.0,"close":225.5,"volume":28370000},{"time":"2026-12-23","open":224.5,"high":225.5,"low":218.0,"close":219.5,"volume":28653000}]}};
+    const FALLBACK_TW_CANDLES = {"^TWII":{"D":[{"time":"2026-08-05","open":43809.83,"high":44980.31,"low":43809.83,"close":44611.6,"volume":5687100},{"time":"2026-08-06","open":44487.94,"high":44601.24,"low":44024.32,"close":44396.7,"volume":4904700},{"time":"2026-08-07","open":44450.19,"high":44827.13,"low":43941.56,"close":44225.91,"volume":4388800},{"time":"2026-08-10","open":44540.71,"high":45219.4,"low":44540.71,"close":44928.76,"volume":4876600},{"time":"2026-08-11","open":44883.9,"high":45195.41,"low":44652.06,"close":45120.72,"volume":5060400},{"time":"2026-08-12","open":45175.7,"high":45529.48,"low":45175.7,"close":45518.07,"volume":4839900},{"time":"2026-08-13","open":45676.54,"high":46216.41,"low":45676.54,"close":46021.48,"volume":5570900},{"time":"2026-08-14","open":46103.81,"high":46402.6,"low":45798.31,"close":45811.01,"volume":5810000},{"time":"2026-08-17","open":45841.17,"high":46189.3,"low":45765.07,"close":45857.27,"volume":5099900},{"time":"2026-08-18","open":45922.4,"high":46064.09,"low":45225.42,"close":45308.68,"volume":4575200},{"time":"2026-08-19","open":45071.34,"high":45071.34,"low":44308.71,"close":44719.35,"volume":4290600},{"time":"2026-08-20","open":44942.01,"high":45160.05,"low":44446.36,"close":44933.74,"volume":4170000},{"time":"2026-08-21","open":44923.34,"high":45254.84,"low":44583.87,"close":45224.29,"volume":3779900},{"time":"2026-08-24","open":45240.3,"high":45362.3,"low":44761.88,"close":44762.32,"volume":3853700},{"time":"2026-08-25","open":44728.36,"high":45169.46,"low":44210.31,"close":45169.46,"volume":3925500},{"time":"2026-08-26","open":45157.64,"high":45878.39,"low":44925.84,"close":45832.62,"volume":4026600},{"time":"2026-08-27","open":45890.18,"high":46401.78,"low":45890.18,"close":45975.22,"volume":4494100},{"time":"2026-08-28","open":46070.83,"high":46574.52,"low":46070.83,"close":46331.45,"volume":5073800},{"time":"2026-08-31","open":46224.69,"high":46224.69,"low":45450.21,"close":46128.47,"volume":7217600},{"time":"2026-09-01","open":46177.11,"high":46948.72,"low":46081.11,"close":46948.72,"volume":5018300},{"time":"2026-09-02","open":46901.32,"high":46946.6,"low":46164.72,"close":46164.72,"volume":4100600},{"time":"2026-09-03","open":46325.48,"high":46517.45,"low":45839.36,"close":45857.66,"volume":5351000},{"time":"2026-09-04","open":45991.28,"high":46620.96,"low":45966.86,"close":46551.13,"volume":3967200},{"time":"2026-09-07","open":46724.0,"high":47429.58,"low":46724.0,"close":47326.27,"volume":4656500},{"time":"2026-09-08","open":47335.24,"high":47578.24,"low":47023.73,"close":47105.78,"volume":4458900},{"time":"2026-09-09","open":47142.74,"high":47548.26,"low":47060.78,"close":47183.36,"volume":4443100},{"time":"2026-09-10","open":47130.96,"high":47130.96,"low":46573.47,"close":46940.49,"volume":3857900},{"time":"2026-09-11","open":46651.21,"high":46651.21,"low":45942.44,"close":46184.85,"volume":3896000},{"time":"2026-09-14","open":46010.74,"high":46050.24,"low":45398.43,"close":45862.52,"volume":3400000},{"time":"2026-09-15","open":45847.27,"high":46009.85,"low":45491.97,"close":45511.49,"volume":3225500},{"time":"2026-09-16","open":45546.56,"high":46077.82,"low":45546.56,"close":45848.9,"volume":3326700},{"time":"2026-09-17","open":45936.11,"high":46874.84,"low":45936.11,"close":46288.0,"volume":4395100},{"time":"2026-09-18","open":46449.56,"high":47180.75,"low":46449.56,"close":47180.75,"volume":5651200},{"time":"2026-09-21","open":47207.3,"high":47750.98,"low":47207.3,"close":47718.84,"volume":4475500},{"time":"2026-09-22","open":47981.04,"high":48601.53,"low":47800.17,"close":47800.17,"volume":5924900},{"time":"2026-09-23","open":47894.77,"high":48341.56,"low":47894.77,"close":48157.29,"volume":4866300},{"time":"2026-09-24","open":48075.39,"high":48117.54,"low":47754.72,"close":48024.6,"volume":3540900},{"time":"2026-09-29","open":47873.89,"high":48045.13,"low":47573.09,"close":47631.96,"volume":3781300},{"time":"2026-09-30","open":47767.49,"high":48379.71,"low":47767.49,"close":47940.13,"volume":5111100},{"time":"2026-10-01","open":47961.98,"high":48353.49,"low":47893.42,"close":48353.49,"volume":5202400},{"time":"2026-10-02","open":48390.65,"high":48491.62,"low":48205.81,"close":48475.74,"volume":4714000},{"time":"2026-10-05","open":48574.95,"high":49770.66,"low":48574.95,"close":49712.04,"volume":5839900},{"time":"2026-10-06","open":49736.37,"high":49968.92,"low":49479.69,"close":49822.55,"volume":4582800},{"time":"2026-10-07","open":49857.32,"high":49966.89,"low":49567.52,"close":49806.37,"volume":4441400},{"time":"2026-10-08","open":49783.06,"high":49783.06,"low":49189.77,"close":49313.44,"volume":4264800},{"time":"2026-10-12","open":49272.08,"high":49412.9,"low":48768.82,"close":49301.96,"volume":4501500},{"time":"2026-10-13","open":49126.27,"high":49126.27,"low":48066.36,"close":48341.31,"volume":5165900},{"time":"2026-10-14","open":48382.64,"high":49059.12,"low":48382.64,"close":48625.83,"volume":5206300},{"time":"2026-10-15","open":48382.75,"high":48382.75,"low":46795.38,"close":46969.87,"volume":5582400},{"time":"2026-10-16","open":46995.03,"high":47520.6,"low":46995.03,"close":47111.26,"volume":4513000},{"time":"2026-10-19","open":46844.64,"high":46844.64,"low":46170.0,"close":46822.08,"volume":4178400},{"time":"2026-10-20","open":46712.57,"high":46967.91,"low":46163.03,"close":46292.93,"volume":3913700},{"time":"2026-10-21","open":46454.33,"high":47254.93,"low":46454.33,"close":46887.77,"volume":4161800},{"time":"2026-10-22","open":46942.75,"high":47332.18,"low":46041.43,"close":46041.43,"volume":4348200},{"time":"2026-10-27","open":46211.2,"high":46585.45,"low":45676.67,"close":46096.23,"volume":4543200},{"time":"2026-10-28","open":46402.79,"high":47060.46,"low":46402.79,"close":47035.58,"volume":3428100},{"time":"2026-10-29","open":47014.87,"high":47015.45,"low":46055.07,"close":46368.33,"volume":3837400},{"time":"2026-10-30","open":46139.79,"high":46139.79,"low":44726.26,"close":45211.83,"volume":4001100},{"time":"2026-11-02","open":45034.53,"high":45156.17,"low":44399.1,"close":44920.14,"volume":3232000},{"time":"2026-11-03","open":44481.59,"high":44614.64,"low":43191.58,"close":43307.54,"volume":4346200},{"time":"2026-11-04","open":43449.45,"high":43741.54,"low":41855.82,"close":42948.91,"volume":4641300},{"time":"2026-11-05","open":42666.13,"high":42873.81,"low":41513.57,"close":41574.72,"volume":4239400},{"time":"2026-11-06","open":38915.76,"high":40435.83,"low":37837.05,"close":39701.64,"volume":5813000},{"time":"2026-11-09","open":40347.28,"high":42349.36,"low":40347.28,"close":41661.7,"volume":3890100},{"time":"2026-11-10","open":42130.33,"high":43135.92,"low":41930.03,"close":42711.92,"volume":4766000},{"time":"2026-11-11","open":43135.76,"high":44257.15,"low":42708.05,"close":44257.15,"volume":4012900},{"time":"2026-11-12","open":44180.46,"high":44525.24,"low":42943.5,"close":43091.87,"volume":5242800},{"time":"2026-11-13","open":43719.75,"high":44489.48,"low":43534.12,"close":43675.12,"volume":4605600},{"time":"2026-11-16","open":43512.42,"high":43512.42,"low":41040.08,"close":41040.08,"volume":4285200},{"time":"2026-11-17","open":40546.64,"high":41533.84,"low":39786.45,"close":40092.11,"volume":4545600},{"time":"2026-11-18","open":40720.09,"high":40938.2,"low":39260.99,"close":40194.91,"volume":4771900},{"time":"2026-11-19","open":40145.73,"high":40315.53,"low":38259.7,"close":38426.89,"volume":4766300},{"time":"2026-11-20","open":37646.13,"high":37646.13,"low":35738.68,"close":36033.29,"volume":4978400},{"time":"2026-11-23","open":35899.48,"high":37108.2,"low":35442.41,"close":36811.89,"volume":5382100},{"time":"2026-11-24","open":39148.91,"high":40180.38,"low":39148.91,"close":40122.35,"volume":3009800},{"time":"2026-11-25","open":39983.91,"high":39983.91,"low":36681.9,"close":38195.43,"volume":4999900},{"time":"2026-11-26","open":38435.99,"high":39459.95,"low":38435.99,"close":39151.81,"volume":3998400},{"time":"2026-11-27","open":39168.57,"high":39495.41,"low":38890.53,"close":39308.08,"volume":3383700},{"time":"2026-11-30","open":39904.07,"high":41208.27,"low":39904.07,"close":41119.55,"volume":5056900},{"time":"2026-12-01","open":41118.57,"high":42291.2,"low":41118.57,"close":41540.04,"volume":4794500},{"time":"2026-12-02","open":42262.38,"high":42655.36,"low":40884.15,"close":41252.01,"volume":4774200},{"time":"2026-12-03","open":41212.15,"high":42212.98,"low":41034.21,"close":42043.09,"volume":3821700},{"time":"2026-12-04","open":42348.64,"high":42466.63,"low":40937.9,"close":40963.46,"volume":3674700},{"time":"2026-12-07","open":40456.67,"high":40456.67,"low":38886.28,"close":38886.28,"volume":3063600},{"time":"2026-12-08","open":38663.35,"high":39253.95,"low":38243.98,"close":38976.81,"volume":2763400},{"time":"2026-12-09","open":38756.66,"high":38967.33,"low":38323.2,"close":38633.29,"volume":2677200},{"time":"2026-12-10","open":39108.59,"high":39600.83,"low":38738.29,"close":38880.12,"volume":2870900},{"time":"2026-12-11","open":37758.85,"high":37758.85,"low":36743.82,"close":36814.39,"volume":3048700},{"time":"2026-12-14","open":37321.96,"high":37811.58,"low":36908.37,"close":37028.17,"volume":3228100},{"time":"2026-12-15","open":36560.97,"high":36694.53,"low":35980.87,"close":36102.06,"volume":0},{"time":"2026-12-16","open":35875.92,"high":36947.41,"low":34847.88,"close":36866.52,"volume":4722977},{"time":"2026-12-17","open":37487.85,"high":38411.45,"low":37487.85,"close":38267.23,"volume":3666816},{"time":"2026-12-18","open":39030.44,"high":39409.04,"low":38131.29,"close":38437.38,"volume":4499221},{"time":"2026-12-21","open":38879.71,"high":39621.2,"low":38759.42,"close":39520.69,"volume":4224972},{"time":"2026-12-22","open":39224.14,"high":39538.62,"low":38549.58,"close":38667.49,"volume":3956008},{"time":"2026-12-23","open":38658.49,"high":38658.49,"low":37263.14,"close":37271.13,"volume":4008386},{"time":"2026-12-24","open":37460.48,"high":38215.63,"low":37460.48,"close":38040.02,"volume":3213500}]},"006208.TW":{"D":[{"time":"2026-08-06","open":236.85,"high":237.6,"low":234.8,"close":236.55,"volume":3512245},{"time":"2026-08-07","open":237.15,"high":237.9,"low":233.7,"close":235.35,"volume":1514244},{"time":"2026-08-10","open":238.0,"high":240.0,"low":237.35,"close":238.7,"volume":2260972},{"time":"2026-08-11","open":237.5,"high":239.45,"low":236.45,"close":238.9,"volume":1422671},{"time":"2026-08-12","open":239.95,"high":241.5,"low":239.15,"close":240.9,"volume":3968615},{"time":"2026-08-13","open":244.1,"high":245.15,"low":243.5,"close":244.4,"volume":3179168},{"time":"2026-08-14","open":245.4,"high":246.0,"low":242.8,"close":243.45,"volume":1183816},{"time":"2026-08-17","open":243.5,"high":245.0,"low":243.0,"close":244.05,"volume":2018090},{"time":"2026-08-18","open":243.8,"high":243.85,"low":239.85,"close":240.7,"volume":1962986},{"time":"2026-08-19","open":236.2,"high":237.4,"low":235.05,"close":236.75,"volume":2235292},{"time":"2026-08-20","open":238.25,"high":238.45,"low":235.85,"close":237.85,"volume":1145157},{"time":"2026-08-21","open":237.8,"high":239.7,"low":236.4,"close":239.3,"volume":839129},{"time":"2026-08-24","open":239.4,"high":240.0,"low":237.95,"close":238.2,"volume":994194},{"time":"2026-08-25","open":235.85,"high":239.45,"low":234.6,"close":239.45,"volume":1542654},{"time":"2026-08-26","open":238.75,"high":243.2,"low":238.15,"close":242.85,"volume":1616113},{"time":"2026-08-27","open":243.4,"high":245.3,"low":242.9,"close":243.15,"volume":1568261},{"time":"2026-08-28","open":244.9,"high":245.8,"low":244.25,"close":245.1,"volume":1826161},{"time":"2026-08-31","open":242.45,"high":243.5,"low":240.5,"close":242.9,"volume":1918026},{"time":"2026-09-01","open":244.85,"high":248.85,"low":244.85,"close":248.35,"volume":2524881},{"time":"2026-09-02","open":247.2,"high":247.2,"low":244.45,"close":245.2,"volume":1764642},{"time":"2026-09-03","open":245.2,"high":246.2,"low":243.35,"close":243.8,"volume":1400546},{"time":"2026-09-04","open":246.4,"high":247.5,"low":245.0,"close":247.25,"volume":1330710},{"time":"2026-09-07","open":249.95,"high":252.2,"low":249.5,"close":251.65,"volume":3287793},{"time":"2026-09-08","open":251.7,"high":253.35,"low":250.05,"close":250.05,"volume":1995009},{"time":"2026-09-09","open":251.9,"high":253.1,"low":250.3,"close":250.3,"volume":1511025},{"time":"2026-09-10","open":249.0,"high":249.8,"low":248.0,"close":249.55,"volume":1444785},{"time":"2026-09-11","open":246.2,"high":246.75,"low":244.65,"close":246.1,"volume":2103680},{"time":"2026-09-14","open":242.9,"high":245.4,"low":242.25,"close":244.65,"volume":1572056},{"time":"2026-09-15","open":244.4,"high":245.0,"low":243.2,"close":243.5,"volume":1517838},{"time":"2026-09-16","open":243.5,"high":246.2,"low":243.25,"close":244.6,"volume":1875854},{"time":"2026-09-17","open":247.45,"high":250.0,"low":247.1,"close":247.4,"volume":1128934},{"time":"2026-09-18","open":250.55,"high":251.55,"low":249.2,"close":251.2,"volume":3323306},{"time":"2026-09-21","open":252.05,"high":254.95,"low":252.05,"close":254.7,"volume":1937835},{"time":"2026-09-22","open":258.75,"high":259.7,"low":255.5,"close":255.7,"volume":2029948},{"time":"2026-09-23","open":257.15,"high":258.6,"low":256.7,"close":257.0,"volume":1085423},{"time":"2026-09-24","open":256.5,"high":256.85,"low":255.55,"close":256.85,"volume":768391},{"time":"2026-09-29","open":256.2,"high":256.8,"low":254.5,"close":255.2,"volume":2644512},{"time":"2026-09-30","open":257.6,"high":258.75,"low":256.3,"close":256.3,"volume":1878677},{"time":"2026-10-01","open":256.4,"high":258.4,"low":256.25,"close":258.25,"volume":1328470},{"time":"2026-10-02","open":258.2,"high":258.7,"low":257.5,"close":258.3,"volume":2013628},{"time":"2026-10-05","open":264.85,"high":265.95,"low":264.15,"close":265.35,"volume":4097310},{"time":"2026-10-06","open":266.3,"high":266.65,"low":264.65,"close":265.9,"volume":2603734},{"time":"2026-10-07","open":265.7,"high":266.35,"low":265.15,"close":265.6,"volume":1137989},{"time":"2026-10-08","open":263.45,"high":264.5,"low":263.0,"close":263.4,"volume":1364503},{"time":"2026-10-12","open":260.85,"high":263.4,"low":259.8,"close":263.15,"volume":2999787},{"time":"2026-10-13","open":257.75,"high":259.25,"low":256.7,"close":257.85,"volume":5987723},{"time":"2026-10-14","open":257.9,"high":260.6,"low":257.9,"close":258.7,"volume":1314180},{"time":"2026-10-15","open":251.45,"high":252.4,"low":249.85,"close":250.1,"volume":7881013},{"time":"2026-10-16","open":250.8,"high":251.7,"low":250.0,"close":250.35,"volume":2187232},{"time":"2026-10-19","open":246.45,"high":248.15,"low":245.65,"close":247.9,"volume":4750565},{"time":"2026-10-20","open":246.9,"high":248.6,"low":245.3,"close":245.3,"volume":3065244},{"time":"2026-10-21","open":248.85,"high":250.05,"low":246.65,"close":247.6,"volume":1270017},{"time":"2026-10-22","open":248.95,"high":249.9,"low":244.7,"close":244.85,"volume":1926821},{"time":"2026-10-23","open":244.85,"high":244.85,"low":244.85,"close":244.85,"volume":0},{"time":"2026-10-27","open":247.75,"high":247.75,"low":242.95,"close":244.6,"volume":5119235},{"time":"2026-10-28","open":248.6,"high":249.05,"low":247.3,"close":249.05,"volume":2165233},{"time":"2026-10-29","open":248.45,"high":249.0,"low":244.6,"close":245.75,"volume":3798279},{"time":"2026-10-30","open":240.25,"high":241.7,"low":238.25,"close":240.75,"volume":6341902},{"time":"2026-11-02","open":237.2,"high":239.5,"low":236.95,"close":238.65,"volume":6038067},{"time":"2026-11-03","open":235.7,"high":236.9,"low":230.3,"close":230.55,"volume":8706084},{"time":"2026-11-04","open":232.9,"high":232.9,"low":223.5,"close":228.55,"volume":7507790},{"time":"2026-11-05","open":228.15,"high":228.85,"low":222.2,"close":222.55,"volume":8119829},{"time":"2026-11-06","open":203.0,"high":217.7,"low":201.1,"close":210.1,"volume":17697847},{"time":"2026-11-09","open":217.8,"high":226.75,"low":217.3,"close":223.6,"volume":6177231},{"time":"2026-11-10","open":228.5,"high":230.25,"low":224.1,"close":228.9,"volume":4602931},{"time":"2026-11-11","open":231.7,"high":236.6,"low":229.0,"close":236.6,"volume":2587165},{"time":"2026-11-12","open":237.2,"high":238.8,"low":231.15,"close":231.95,"volume":3178984},{"time":"2026-11-13","open":236.05,"high":239.75,"low":234.3,"close":235.05,"volume":4762742},{"time":"2026-11-16","open":232.05,"high":232.7,"low":220.85,"close":220.85,"volume":11827084},{"time":"2026-11-17","open":213.0,"high":220.0,"low":210.05,"close":211.9,"volume":7218596},{"time":"2026-11-18","open":216.5,"high":216.5,"low":208.05,"close":212.0,"volume":4104302},{"time":"2026-11-19","open":211.65,"high":212.95,"low":202.2,"close":202.65,"volume":6382650},{"time":"2026-11-20","open":196.8,"high":198.6,"low":188.2,"close":189.8,"volume":15748988},{"time":"2026-11-23","open":188.8,"high":197.0,"low":188.75,"close":195.55,"volume":9320490},{"time":"2026-11-24","open":215.1,"high":215.1,"low":213.5,"close":215.1,"volume":8223439},{"time":"2026-11-25","open":205.05,"high":206.35,"low":194.1,"close":203.15,"volume":7637042},{"time":"2026-11-26","open":205.5,"high":209.8,"low":204.35,"close":208.75,"volume":4423053},{"time":"2026-11-27","open":208.9,"high":209.4,"low":206.4,"close":208.0,"volume":1818306},{"time":"2026-11-30","open":214.5,"high":218.9,"low":212.8,"close":217.35,"volume":3978927},{"time":"2026-12-01","open":218.0,"high":224.15,"low":217.75,"close":220.3,"volume":4926582},{"time":"2026-12-02","open":224.95,"high":225.5,"low":217.75,"close":219.5,"volume":1833641},{"time":"2026-12-03","open":219.25,"high":223.8,"low":218.45,"close":223.25,"volume":2758049},{"time":"2026-12-04","open":224.0,"high":224.85,"low":217.2,"close":217.3,"volume":2591794},{"time":"2026-12-07","open":210.7,"high":211.9,"low":206.3,"close":206.3,"volume":5522650},{"time":"2026-12-08","open":203.7,"high":207.15,"low":202.9,"close":205.8,"volume":3443573},{"time":"2026-12-09","open":203.0,"high":205.5,"low":202.1,"close":203.1,"volume":2613491},{"time":"2026-12-10","open":208.0,"high":208.5,"low":204.1,"close":205.65,"volume":1983132},{"time":"2026-12-11","open":198.05,"high":198.05,"low":193.15,"close":193.7,"volume":9302918},{"time":"2026-12-14","open":199.2,"high":199.85,"low":195.1,"close":195.95,"volume":8186738},{"time":"2026-12-15","open":193.0,"high":193.75,"low":190.3,"close":191.4,"volume":4507047},{"time":"2026-12-16","open":189.0,"high":194.7,"low":184.7,"close":194.25,"volume":10624000},{"time":"2026-12-17","open":198.1,"high":202.25,"low":198.1,"close":202.15,"volume":5824000},{"time":"2026-12-18","open":207.2,"high":208.4,"low":201.4,"close":202.55,"volume":7234000},{"time":"2026-12-21","open":206.3,"high":210.0,"low":205.2,"close":209.8,"volume":4483000},{"time":"2026-12-22","open":207.7,"high":208.85,"low":203.35,"close":203.55,"volume":3400000},{"time":"2026-12-23","open":203.4,"high":203.4,"low":195.9,"close":196.15,"volume":5573000},{"time":"2026-12-24","open":199.0,"high":201.85,"low":198.7,"close":200.95,"volume":2512000}]},"2330.TW":{"D":[{"time":"2026-08-06","open":2395.0,"high":2395.0,"low":2360.0,"close":2365.0,"volume":22943128},{"time":"2026-08-07","open":2390.0,"high":2395.0,"low":2355.0,"close":2370.0,"volume":21959343},{"time":"2026-08-10","open":2390.0,"high":2410.0,"low":2380.0,"close":2380.0,"volume":18892633},{"time":"2026-08-11","open":2390.0,"high":2405.0,"low":2375.0,"close":2395.0,"volume":15907911},{"time":"2026-08-12","open":2405.0,"high":2415.0,"low":2390.0,"close":2415.0,"volume":17709219},{"time":"2026-08-13","open":2440.0,"high":2445.0,"low":2425.0,"close":2435.0,"volume":21187598},{"time":"2026-08-14","open":2435.0,"high":2440.0,"low":2395.0,"close":2395.0,"volume":18950570},{"time":"2026-08-17","open":2410.0,"high":2420.0,"low":2390.0,"close":2400.0,"volume":12531972},{"time":"2026-08-18","open":2415.0,"high":2415.0,"low":2375.0,"close":2380.0,"volume":17294892},{"time":"2026-08-19","open":2340.0,"high":2355.0,"low":2335.0,"close":2350.0,"volume":20098985},{"time":"2026-08-20","open":2365.0,"high":2375.0,"low":2350.0,"close":2375.0,"volume":15159960},{"time":"2026-08-21","open":2375.0,"high":2410.0,"low":2365.0,"close":2410.0,"volume":15768427},{"time":"2026-08-24","open":2410.0,"high":2410.0,"low":2375.0,"close":2375.0,"volume":10658045},{"time":"2026-08-25","open":2355.0,"high":2400.0,"low":2350.0,"close":2400.0,"volume":12843032},{"time":"2026-08-26","open":2375.0,"high":2425.0,"low":2375.0,"close":2415.0,"volume":17662672},{"time":"2026-08-27","open":2430.0,"high":2435.0,"low":2410.0,"close":2410.0,"volume":16247745},{"time":"2026-08-28","open":2440.0,"high":2445.0,"low":2410.0,"close":2420.0,"volume":13601211},{"time":"2026-08-31","open":2395.0,"high":2405.0,"low":2375.0,"close":2405.0,"volume":27171787},{"time":"2026-09-01","open":2395.0,"high":2440.0,"low":2390.0,"close":2440.0,"volume":17216484},{"time":"2026-09-02","open":2415.0,"high":2420.0,"low":2385.0,"close":2385.0,"volume":19825721},{"time":"2026-09-03","open":2385.0,"high":2400.0,"low":2380.0,"close":2390.0,"volume":12602565},{"time":"2026-09-04","open":2415.0,"high":2415.0,"low":2390.0,"close":2410.0,"volume":13232996},{"time":"2026-09-07","open":2435.0,"high":2460.0,"low":2430.0,"close":2460.0,"volume":22426044},{"time":"2026-09-08","open":2465.0,"high":2505.0,"low":2460.0,"close":2470.0,"volume":25823278},{"time":"2026-09-09","open":2480.0,"high":2490.0,"low":2460.0,"close":2465.0,"volume":15619432},{"time":"2026-09-10","open":2445.0,"high":2455.0,"low":2435.0,"close":2450.0,"volume":17578157},{"time":"2026-09-11","open":2430.0,"high":2430.0,"low":2405.0,"close":2410.0,"volume":18149016},{"time":"2026-09-14","open":2385.0,"high":2395.0,"low":2380.0,"close":2380.0,"volume":18265116},{"time":"2026-09-15","open":2405.0,"high":2405.0,"low":2380.0,"close":2385.0,"volume":13515970},{"time":"2026-09-16","open":2375.0,"high":2395.0,"low":2375.0,"close":2380.0,"volume":17989104},{"time":"2026-09-17","open":2405.0,"high":2445.0,"low":2400.0,"close":2425.0,"volume":16009127},{"time":"2026-09-18","open":2460.0,"high":2460.0,"low":2435.0,"close":2460.0,"volume":35352856},{"time":"2026-09-21","open":2445.0,"high":2485.0,"low":2445.0,"close":2480.0,"volume":14553960},{"time":"2026-09-22","open":2505.0,"high":2510.0,"low":2460.0,"close":2460.0,"volume":18940740},{"time":"2026-09-23","open":2475.0,"high":2505.0,"low":2475.0,"close":2500.0,"volume":20406553},{"time":"2026-09-24","open":2480.0,"high":2490.0,"low":2470.0,"close":2475.0,"volume":13043734},{"time":"2026-09-29","open":2475.0,"high":2495.0,"low":2475.0,"close":2475.0,"volume":24637205},{"time":"2026-09-30","open":2495.0,"high":2510.0,"low":2480.0,"close":2480.0,"volume":30527318},{"time":"2026-10-01","open":2490.0,"high":2510.0,"low":2485.0,"close":2510.0,"volume":18598594},{"time":"2026-10-02","open":2505.0,"high":2515.0,"low":2495.0,"close":2500.0,"volume":13944020},{"time":"2026-10-05","open":2550.0,"high":2580.0,"low":2545.0,"close":2575.0,"volume":24042447},{"time":"2026-10-06","open":2575.0,"high":2590.0,"low":2565.0,"close":2585.0,"volume":18510024},{"time":"2026-10-07","open":2565.0,"high":2585.0,"low":2560.0,"close":2585.0,"volume":14466183},{"time":"2026-10-08","open":2550.0,"high":2575.0,"low":2550.0,"close":2550.0,"volume":20325120},{"time":"2026-10-12","open":2510.0,"high":2550.0,"low":2510.0,"close":2540.0,"volume":20448010},{"time":"2026-10-13","open":2500.0,"high":2510.0,"low":2490.0,"close":2490.0,"volume":34572010},{"time":"2026-10-14","open":2505.0,"high":2535.0,"low":2490.0,"close":2490.0,"volume":23305802},{"time":"2026-10-15","open":2420.0,"high":2450.0,"low":2420.0,"close":2440.0,"volume":48190233},{"time":"2026-10-16","open":2430.0,"high":2445.0,"low":2420.0,"close":2420.0,"volume":33490270},{"time":"2026-10-19","open":2395.0,"high":2420.0,"low":2390.0,"close":2420.0,"volume":23696850},{"time":"2026-10-20","open":2400.0,"high":2415.0,"low":2395.0,"close":2405.0,"volume":17099557},{"time":"2026-10-21","open":2425.0,"high":2435.0,"low":2400.0,"close":2420.0,"volume":22321809},{"time":"2026-10-22","open":2435.0,"high":2435.0,"low":2385.0,"close":2385.0,"volume":22930116},{"time":"2026-10-23","open":2385.0,"high":2385.0,"low":2385.0,"close":2385.0,"volume":0},{"time":"2026-10-27","open":2380.0,"high":2405.0,"low":2380.0,"close":2400.0,"volume":33964182},{"time":"2026-10-28","open":2420.0,"high":2430.0,"low":2410.0,"close":2425.0,"volume":19880613},{"time":"2026-10-29","open":2420.0,"high":2425.0,"low":2390.0,"close":2415.0,"volume":16872114},{"time":"2026-10-30","open":2380.0,"high":2380.0,"low":2360.0,"close":2370.0,"volume":29664858},{"time":"2026-11-02","open":2310.0,"high":2345.0,"low":2310.0,"close":2330.0,"volume":34382586},{"time":"2026-11-03","open":2300.0,"high":2335.0,"low":2280.0,"close":2295.0,"volume":36998754},{"time":"2026-11-04","open":2320.0,"high":2320.0,"low":2235.0,"close":2260.0,"volume":45456849},{"time":"2026-11-05","open":2250.0,"high":2285.0,"low":2235.0,"close":2240.0,"volume":36863278},{"time":"2026-11-06","open":2020.0,"high":2195.0,"low":2020.0,"close":2135.0,"volume":97176862},{"time":"2026-11-09","open":2210.0,"high":2290.0,"low":2190.0,"close":2235.0,"volume":41529425},{"time":"2026-11-10","open":2265.0,"high":2285.0,"low":2230.0,"close":2285.0,"volume":34242582},{"time":"2026-11-11","open":2330.0,"high":2395.0,"low":2305.0,"close":2395.0,"volume":30510771},{"time":"2026-11-12","open":2385.0,"high":2395.0,"low":2330.0,"close":2340.0,"volume":29205152},{"time":"2026-11-13","open":2375.0,"high":2390.0,"low":2340.0,"close":2350.0,"volume":28844142},{"time":"2026-11-16","open":2340.0,"high":2350.0,"low":2215.0,"close":2215.0,"volume":44330597},{"time":"2026-11-17","open":2195.0,"high":2270.0,"low":2155.0,"close":2170.0,"volume":54811661},{"time":"2026-11-18","open":2200.0,"high":2210.0,"low":2150.0,"close":2175.0,"volume":42413873},{"time":"2026-11-19","open":2165.0,"high":2190.0,"low":2085.0,"close":2100.0,"volume":48513997},{"time":"2026-11-20","open":2035.0,"high":2060.0,"low":1970.0,"close":2000.0,"volume":75539460},{"time":"2026-11-23","open":1990.0,"high":2050.0,"low":1970.0,"close":2030.0,"volume":65308337},{"time":"2026-11-24","open":2230.0,"high":2230.0,"low":2230.0,"close":2230.0,"volume":10842942},{"time":"2026-11-25","open":2150.0,"high":2170.0,"low":2020.0,"close":2150.0,"volume":79902880},{"time":"2026-11-26","open":2150.0,"high":2170.0,"low":2120.0,"close":2145.0,"volume":42245442},{"time":"2026-11-27","open":2145.0,"high":2180.0,"low":2135.0,"close":2180.0,"volume":37731063},{"time":"2026-11-30","open":2225.0,"high":2295.0,"low":2205.0,"close":2280.0,"volume":57542449},{"time":"2026-12-01","open":2270.0,"high":2335.0,"low":2270.0,"close":2280.0,"volume":37713437},{"time":"2026-12-02","open":2340.0,"high":2350.0,"low":2280.0,"close":2310.0,"volume":28001046},{"time":"2026-12-03","open":2300.0,"high":2330.0,"low":2280.0,"close":2315.0,"volume":23715527},{"time":"2026-12-04","open":2330.0,"high":2335.0,"low":2255.0,"close":2260.0,"volume":26863958},{"time":"2026-12-07","open":2215.0,"high":2235.0,"low":2140.0,"close":2140.0,"volume":31219153},{"time":"2026-12-08","open":2125.0,"high":2150.0,"low":2105.0,"close":2130.0,"volume":36599794},{"time":"2026-12-09","open":2110.0,"high":2135.0,"low":2100.0,"close":2120.0,"volume":24644380},{"time":"2026-12-10","open":2160.0,"high":2160.0,"low":2110.0,"close":2110.0,"volume":23894428},{"time":"2026-12-11","open":2010.0,"high":2035.0,"low":2000.0,"close":2010.0,"volume":32852446},{"time":"2026-12-14","open":2045.0,"high":2080.0,"low":2030.0,"close":2050.0,"volume":26770209},{"time":"2026-12-15","open":2000.0,"high":2015.0,"low":1995.0,"close":2000.0,"volume":35017869},{"time":"2026-12-16","open":1980.0,"high":2025.0,"low":1960.0,"close":2020.0,"volume":41137000},{"time":"2026-12-17","open":2080.0,"high":2105.0,"low":2060.0,"close":2090.0,"volume":34042000},{"time":"2026-12-18","open":2155.0,"high":2165.0,"low":2105.0,"close":2125.0,"volume":54350000},{"time":"2026-12-21","open":2160.0,"high":2200.0,"low":2145.0,"close":2195.0,"volume":28842000},{"time":"2026-12-22","open":2165.0,"high":2180.0,"low":2135.0,"close":2145.0,"volume":23705000},{"time":"2026-12-23","open":2125.0,"high":2135.0,"low":2060.0,"close":2065.0,"volume":23877000},{"time":"2026-12-24","open":2100.0,"high":2140.0,"low":2095.0,"close":2120.0,"volume":14491000}]},"2317.TW":{"D":[{"time":"2026-08-06","open":258.5,"high":265.0,"low":257.5,"close":264.5,"volume":79995760},{"time":"2026-08-07","open":265.5,"high":267.0,"low":258.0,"close":260.0,"volume":37720298},{"time":"2026-08-10","open":262.5,"high":266.5,"low":262.0,"close":264.5,"volume":33745681},{"time":"2026-08-11","open":266.0,"high":266.0,"low":260.5,"close":263.0,"volume":24024583},{"time":"2026-08-12","open":264.5,"high":270.5,"low":264.0,"close":270.0,"volume":58028203},{"time":"2026-08-13","open":274.5,"high":274.5,"low":261.0,"close":262.0,"volume":92698114},{"time":"2026-08-14","open":262.0,"high":264.5,"low":257.5,"close":259.5,"volume":49247604},{"time":"2026-08-17","open":259.5,"high":261.0,"low":255.0,"close":255.0,"volume":34360164},{"time":"2026-08-18","open":255.0,"high":256.5,"low":247.5,"close":249.0,"volume":48047465},{"time":"2026-08-19","open":245.0,"high":247.0,"low":242.5,"close":245.0,"volume":34855147},{"time":"2026-08-20","open":250.5,"high":250.5,"low":244.0,"close":246.5,"volume":25739687},{"time":"2026-08-21","open":245.0,"high":247.0,"low":243.0,"close":245.5,"volume":24150184},{"time":"2026-08-24","open":246.0,"high":246.5,"low":243.5,"close":243.5,"volume":22420689},{"time":"2026-08-25","open":242.0,"high":243.5,"low":238.0,"close":243.0,"volume":35368212},{"time":"2026-08-26","open":243.0,"high":248.0,"low":241.5,"close":246.5,"volume":23533805},{"time":"2026-08-27","open":248.5,"high":256.5,"low":248.5,"close":252.0,"volume":40754846},{"time":"2026-08-28","open":255.5,"high":256.5,"low":251.0,"close":253.0,"volume":30726342},{"time":"2026-08-31","open":249.5,"high":251.0,"low":246.0,"close":250.0,"volume":34461565},{"time":"2026-09-01","open":253.0,"high":256.0,"low":251.0,"close":256.0,"volume":29000052},{"time":"2026-09-02","open":253.0,"high":255.0,"low":250.5,"close":251.0,"volume":27815114},{"time":"2026-09-03","open":253.5,"high":254.5,"low":247.5,"close":247.5,"volume":28712515},{"time":"2026-09-04","open":252.5,"high":256.0,"low":251.0,"close":256.0,"volume":47689189},{"time":"2026-09-07","open":258.5,"high":259.0,"low":252.5,"close":256.0,"volume":33150225},{"time":"2026-09-08","open":256.0,"high":256.0,"low":250.0,"close":251.5,"volume":38876753},{"time":"2026-09-09","open":250.5,"high":254.0,"low":250.5,"close":252.0,"volume":19302475},{"time":"2026-09-10","open":250.5,"high":252.0,"low":247.5,"close":251.0,"volume":38203448},{"time":"2026-09-11","open":247.5,"high":249.5,"low":247.0,"close":248.0,"volume":23496234},{"time":"2026-09-14","open":244.5,"high":249.5,"low":243.5,"close":248.5,"volume":21657156},{"time":"2026-09-15","open":247.5,"high":250.0,"low":246.5,"close":246.5,"volume":15351327},{"time":"2026-09-16","open":247.5,"high":248.5,"low":246.0,"close":248.0,"volume":19283592},{"time":"2026-09-17","open":249.5,"high":253.5,"low":249.5,"close":250.5,"volume":25821424},{"time":"2026-09-18","open":252.5,"high":253.0,"low":249.0,"close":250.5,"volume":43948586},{"time":"2026-09-21","open":251.5,"high":252.0,"low":249.0,"close":250.0,"volume":16241779},{"time":"2026-09-22","open":252.0,"high":254.0,"low":250.5,"close":253.0,"volume":37641805},{"time":"2026-09-23","open":255.0,"high":257.0,"low":255.0,"close":256.0,"volume":34725599},{"time":"2026-09-24","open":253.0,"high":253.0,"low":249.5,"close":250.5,"volume":33005343},{"time":"2026-09-29","open":247.0,"high":254.0,"low":247.0,"close":250.5,"volume":30194485},{"time":"2026-09-30","open":253.5,"high":254.0,"low":251.5,"close":251.5,"volume":26479984},{"time":"2026-10-01","open":253.0,"high":254.0,"low":250.5,"close":254.0,"volume":26107736},{"time":"2026-10-02","open":253.0,"high":253.0,"low":250.5,"close":251.0,"volume":28438643},{"time":"2026-10-05","open":254.0,"high":256.0,"low":253.5,"close":254.0,"volume":45308142},{"time":"2026-10-06","open":263.0,"high":266.5,"low":253.5,"close":256.0,"volume":94845143},{"time":"2026-10-07","open":254.0,"high":254.5,"low":251.5,"close":252.0,"volume":35038733},{"time":"2026-10-08","open":251.0,"high":251.0,"low":249.0,"close":249.0,"volume":38527797},{"time":"2026-10-12","open":245.0,"high":246.0,"low":243.5,"close":244.5,"volume":49946827},{"time":"2026-10-13","open":243.5,"high":243.5,"low":239.0,"close":240.0,"volume":42787127},{"time":"2026-10-14","open":241.5,"high":246.0,"low":241.0,"close":243.0,"volume":33318073},{"time":"2026-10-15","open":240.0,"high":240.0,"low":238.0,"close":239.5,"volume":46505020},{"time":"2026-10-16","open":241.5,"high":247.0,"low":240.5,"close":244.0,"volume":49281775},{"time":"2026-10-19","open":242.0,"high":242.5,"low":238.5,"close":239.5,"volume":29320258},{"time":"2026-10-20","open":238.0,"high":244.5,"low":237.0,"close":241.5,"volume":26245878},{"time":"2026-10-21","open":244.5,"high":250.0,"low":244.5,"close":250.0,"volume":53398911},{"time":"2026-10-22","open":249.5,"high":250.5,"low":244.5,"close":245.0,"volume":25993324},{"time":"2026-10-23","open":245.0,"high":245.0,"low":245.0,"close":245.0,"volume":0},{"time":"2026-10-27","open":246.5,"high":248.5,"low":244.0,"close":247.5,"volume":52105881},{"time":"2026-10-28","open":248.0,"high":252.0,"low":246.5,"close":251.5,"volume":41376675},{"time":"2026-10-29","open":250.0,"high":253.5,"low":247.0,"close":248.0,"volume":20886437},{"time":"2026-10-30","open":245.0,"high":246.0,"low":240.0,"close":245.5,"volume":32648508},{"time":"2026-11-02","open":244.5,"high":252.0,"low":242.5,"close":251.0,"volume":48353582},{"time":"2026-11-03","open":249.0,"high":250.0,"low":243.5,"close":245.5,"volume":43373371},{"time":"2026-11-04","open":247.5,"high":247.5,"low":236.5,"close":240.0,"volume":60200063},{"time":"2026-11-05","open":239.0,"high":241.5,"low":234.0,"close":235.0,"volume":48133408},{"time":"2026-11-06","open":213.0,"high":227.5,"low":212.5,"close":224.5,"volume":87159797},{"time":"2026-11-09","open":226.5,"high":246.0,"low":226.5,"close":239.0,"volume":48027860},{"time":"2026-11-10","open":244.0,"high":247.5,"low":238.5,"close":241.5,"volume":44617564},{"time":"2026-11-11","open":241.5,"high":242.5,"low":236.0,"close":242.0,"volume":23848767},{"time":"2026-11-12","open":239.5,"high":245.0,"low":239.0,"close":240.0,"volume":27821008},{"time":"2026-11-13","open":244.0,"high":244.5,"low":238.0,"close":241.0,"volume":40256947},{"time":"2026-11-16","open":238.0,"high":238.0,"low":217.5,"close":218.5,"volume":75859436},{"time":"2026-11-17","open":217.0,"high":227.5,"low":215.0,"close":219.0,"volume":52986698},{"time":"2026-11-18","open":222.0,"high":224.5,"low":215.0,"close":221.0,"volume":39482866},{"time":"2026-11-19","open":221.0,"high":225.5,"low":217.0,"close":220.5,"volume":50049127},{"time":"2026-11-20","open":215.0,"high":217.0,"low":208.0,"close":210.0,"volume":67371224},{"time":"2026-11-23","open":205.0,"high":214.5,"low":205.0,"close":206.0,"volume":78567392},{"time":"2026-11-24","open":226.5,"high":226.5,"low":226.5,"close":226.5,"volume":18736877},{"time":"2026-11-25","open":211.0,"high":214.0,"low":204.0,"close":206.5,"volume":88429961},{"time":"2026-11-26","open":208.5,"high":220.0,"low":208.0,"close":216.5,"volume":48539397},{"time":"2026-11-27","open":217.5,"high":222.0,"low":216.0,"close":219.0,"volume":28588034},{"time":"2026-11-30","open":225.0,"high":227.5,"low":219.5,"close":227.5,"volume":72215674},{"time":"2026-12-01","open":226.0,"high":228.5,"low":224.0,"close":226.5,"volume":34734839},{"time":"2026-12-02","open":230.0,"high":235.0,"low":223.0,"close":224.0,"volume":32168584},{"time":"2026-12-03","open":223.0,"high":229.0,"low":223.0,"close":228.0,"volume":25304553},{"time":"2026-12-04","open":229.0,"high":229.5,"low":223.0,"close":223.0,"volume":22632955},{"time":"2026-12-07","open":220.0,"high":220.0,"low":213.0,"close":214.0,"volume":31038410},{"time":"2026-12-08","open":212.0,"high":218.0,"low":211.0,"close":217.0,"volume":30527021},{"time":"2026-12-09","open":214.5,"high":218.5,"low":213.0,"close":215.5,"volume":21132247},{"time":"2026-12-10","open":218.0,"high":219.5,"low":213.0,"close":213.0,"volume":24877483},{"time":"2026-12-11","open":209.5,"high":211.0,"low":206.0,"close":206.0,"volume":32616581},{"time":"2026-12-14","open":209.0,"high":211.0,"low":206.5,"close":209.0,"volume":22793774},{"time":"2026-12-15","open":206.0,"high":209.5,"low":205.0,"close":206.0,"volume":25835028},{"time":"2026-12-16","open":202.0,"high":212.0,"low":201.0,"close":212.0,"volume":51137000},{"time":"2026-12-17","open":215.0,"high":218.0,"low":213.5,"close":216.0,"volume":25458000},{"time":"2026-12-18","open":220.5,"high":222.5,"low":217.5,"close":222.5,"volume":52121000},{"time":"2026-12-21","open":222.0,"high":228.0,"low":220.0,"close":228.0,"volume":32640000},{"time":"2026-12-22","open":227.0,"high":228.0,"low":223.0,"close":225.5,"volume":28370000},{"time":"2026-12-23","open":224.5,"high":225.5,"low":218.0,"close":219.5,"volume":28653000},{"time":"2026-12-24","open":221.0,"high":225.0,"low":219.0,"close":225.0,"volume":23874000}]}};
 
-    // 即時報價快取表 (cnyes symbol -> quote data)
+    // 即時報價快取表 (cnyes / twse / yahoo / id -> freshest quote data)
     const liveQuoteCache = {};
+    const tickFlashMap = {};
 
     // === K 線視窗標的設定（動態支援歷史推薦的任何台股！） ===
     const CHART_SYMBOLS = {
       TW: [
-        { id: "^TWII", cnyes: "TWS:TSE01:INDEX", label: "加權指數", tag: "^TWII", group: "core", tvUrl: "https://tw.tradingview.com/symbols/TWSE-IX0001/" },
-        { id: "006208.TW", cnyes: "TWS:006208:STOCK", label: "富邦台50", tag: "006208", group: "core", tvUrl: "https://tw.tradingview.com/symbols/TWSE-006208/" },
-        { id: "2330.TW", cnyes: "TWS:2330:STOCK", label: "台積電", tag: "2330", group: "core", tvUrl: "https://tw.tradingview.com/symbols/TWSE-2330/" },
-        { id: "2317.TW", cnyes: "TWS:2317:STOCK", label: "鴻海", tag: "2317", group: "core", tvUrl: "https://tw.tradingview.com/symbols/TWSE-2317/" },
-        { id: "6446.TW", cnyes: "TWS:6446:STOCK", label: "藥華藥", tag: "6446", group: "watch", tvUrl: "https://tw.tradingview.com/symbols/TWSE-6446/" },
-        { id: "3596.TW", cnyes: "TWS:3596:STOCK", label: "智易", tag: "3596", group: "watch", tvUrl: "https://tw.tradingview.com/symbols/TWSE-3596/" },
-        { id: "7765.TW", cnyes: "TWS:7765:STOCK", label: "中華資安", tag: "7765", group: "watch", tvUrl: "https://tw.tradingview.com/symbols/TWSE-7765/" }
+        { id: "^TWII", cnyes: "TWS:TSE01:INDEX", yahoo: "^TWII", label: "加權指數", tag: "^TWII", group: "core", tvUrl: "https://tw.tradingview.com/symbols/TWSE-IX0001/" },
+        { id: "006208.TW", cnyes: "TWS:006208:STOCK", yahoo: "006208.TW", label: "富邦台50", tag: "006208", group: "core", tvUrl: "https://tw.tradingview.com/symbols/TWSE-006208/" },
+        { id: "2330.TW", cnyes: "TWS:2330:STOCK", yahoo: "2330.TW", label: "台積電", tag: "2330", group: "core", tvUrl: "https://tw.tradingview.com/symbols/TWSE-2330/" },
+        { id: "2317.TW", cnyes: "TWS:2317:STOCK", yahoo: "2317.TW", label: "鴻海", tag: "2317", group: "core", tvUrl: "https://tw.tradingview.com/symbols/TWSE-2317/" },
+        { id: "6446.TW", cnyes: "TWS:6446:STOCK", yahoo: "6446.TW", label: "藥華藥", tag: "6446", group: "watch", tvUrl: "https://tw.tradingview.com/symbols/TWSE-6446/" },
+        { id: "3596.TW", cnyes: "TWS:3596:STOCK", yahoo: "3596.TW", label: "智易", tag: "3596", group: "watch", tvUrl: "https://tw.tradingview.com/symbols/TWSE-3596/" },
+        { id: "7765.TW", cnyes: "TWS:7765:STOCK", yahoo: "7765.TW", label: "中華資安", tag: "7765", group: "watch", tvUrl: "https://tw.tradingview.com/symbols/TWSE-7765/" }
       ],
       US: [
-        { id: "AMEX:VOO", cnyes: "USS:VOO:STOCK", label: "VOO", tag: "S&P 500", group: "core", tvUrl: "https://tw.tradingview.com/symbols/AMEX-VOO/" },
-        { id: "NASDAQ:TSLA", cnyes: "USS:TSLA:STOCK", label: "TSLA", tag: "Tesla", group: "core", tvUrl: "https://tw.tradingview.com/symbols/NASDAQ-TSLA/" },
-        { id: "NASDAQ:NVDA", cnyes: "USS:NVDA:STOCK", label: "NVDA", tag: "NVIDIA", group: "core", tvUrl: "https://tw.tradingview.com/symbols/NASDAQ-NVDA/" },
-        { id: "NYSE:TSM", cnyes: "USS:TSM:STOCK", label: "TSM", tag: "台積電ADR", group: "watch", tvUrl: "https://tw.tradingview.com/symbols/NYSE-TSM/" }
+        { id: "AMEX:VOO", cnyes: "USS:VOO:STOCK", yahoo: "VOO", label: "VOO", tag: "S&P 500", group: "core", tvUrl: "https://tw.tradingview.com/symbols/AMEX-VOO/" },
+        { id: "NASDAQ:TSLA", cnyes: "USS:TSLA:STOCK", yahoo: "TSLA", label: "TSLA", tag: "Tesla", group: "core", tvUrl: "https://tw.tradingview.com/symbols/NASDAQ-TSLA/" },
+        { id: "NASDAQ:NVDA", cnyes: "USS:NVDA:STOCK", yahoo: "NVDA", label: "NVDA", tag: "NVIDIA", group: "core", tvUrl: "https://tw.tradingview.com/symbols/NASDAQ-NVDA/" },
+        { id: "NYSE:TSM", cnyes: "USS:TSM:STOCK", yahoo: "TSM", label: "TSM", tag: "台積電ADR", group: "watch", tvUrl: "https://tw.tradingview.com/symbols/NYSE-TSM/" }
       ]
     };
 
@@ -2817,17 +2888,44 @@
     function dirClass(val) { return val > 0 ? "is-up" : val < 0 ? "is-down" : "is-flat"; }
     function dirTextClass(val) { return val > 0 ? "text-up" : val < 0 ? "text-down" : "text-flat"; }
 
-    function formatTSTFromUnix(unixSec) {
+    function formatTSTFromUnix(unixSec, includeSec = false) {
       if (!unixSec) return "";
-      const d = new Date(unixSec * 1000);
-      return new Intl.DateTimeFormat("zh-TW", {
+      const sec = unixSec > 1e12 ? Math.floor(unixSec / 1000) : unixSec;
+      const d = new Date(sec * 1000);
+      const opts = {
         timeZone: "Asia/Taipei",
         month: "2-digit",
         day: "2-digit",
         hour: "2-digit",
         minute: "2-digit",
         hour12: false
-      }).format(d);
+      };
+      if (includeSec) opts.second = "2-digit";
+      return new Intl.DateTimeFormat("zh-TW", opts).format(d);
+    }
+
+    function formatETFromUnix(unixSec) {
+      if (!unixSec) return "";
+      const sec = unixSec > 1e12 ? Math.floor(unixSec / 1000) : unixSec;
+      return new Intl.DateTimeFormat("en-GB", {
+        timeZone: "America/New_York",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+      }).format(new Date(sec * 1000));
+    }
+
+    function todayTSTDateStr() {
+      const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Taipei",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      }).formatToParts(new Date());
+      const y = parts.find((p) => p.type === "year")?.value || "";
+      const m = parts.find((p) => p.type === "month")?.value || "";
+      const d = parts.find((p) => p.type === "day")?.value || "";
+      return `${y}-${m}-${d}`;
     }
 
     function nowTSTClock() {
@@ -2874,23 +2972,28 @@
       }
     }
 
-    // === 迷你走勢圖 SVG 生成器 (20日收盤 / 日內軌跡) ===
+    // === 迷你走勢圖 SVG 生成器 (優先採用即時日內走勢，否則採 20 日收盤軌跡) ===
     function buildSparklineSVG(q) {
       let pts = [];
-      const fb = FALLBACK_TW_CANDLES[q.id];
-      if (fb && fb.D && fb.D.length >= 6) {
-        pts = fb.D.slice(-20).map((b) => b.close);
+      if (Array.isArray(q.sparkPts) && q.sparkPts.length >= 6) {
+        pts = q.sparkPts.slice();
         if (q.price && isFinite(q.price)) pts[pts.length - 1] = q.price;
       } else {
-        const prev = q.prev || q.price;
-        const low = q.low || Math.min(prev, q.price);
-        const high = q.high || Math.max(prev, q.price);
-        const mid1 = prev + (low - prev) * 0.65;
-        const mid2 = (low + high) * 0.5;
-        const mid3 = prev + (high - prev) * 0.82;
-        pts = q.change >= 0
-          ? [prev, mid1, low, mid2, mid3, high, q.price]
-          : [prev, mid3, high, mid2, mid1, low, q.price];
+        const fb = FALLBACK_TW_CANDLES[q.id];
+        if (fb && fb.D && fb.D.length >= 6) {
+          pts = fb.D.slice(-20).map((b) => b.close);
+          if (q.price && isFinite(q.price)) pts[pts.length - 1] = q.price;
+        } else {
+          const prev = q.prev || q.price;
+          const low = q.low || Math.min(prev, q.price);
+          const high = q.high || Math.max(prev, q.price);
+          const mid1 = prev + (low - prev) * 0.65;
+          const mid2 = (low + high) * 0.5;
+          const mid3 = prev + (high - prev) * 0.82;
+          pts = q.change >= 0
+            ? [prev, mid1, low, mid2, mid3, high, q.price]
+            : [prev, mid3, high, mid2, mid1, low, q.price];
+        }
       }
       const w = 92, h = 38, pad = 3;
       const min = Math.min(...pts), max = Math.max(...pts);
@@ -2925,7 +3028,12 @@
         const badgeCls = q.market === "TW" ? "badge-tw" : "badge-us";
         const spanCls = q.spanMobile ? "span-mobile" : "";
         const mktCardCls = q.market === "TW" ? "is-tw-core" : "is-us-core";
-        const flashCls = flash ? "flash-update" : "";
+        const tickDir = tickFlashMap[q.id] || "";
+        const flashCls = tickDir === "up"
+          ? "flash-tick-up"
+          : tickDir === "down"
+            ? "flash-tick-down"
+            : flash ? "flash-update" : "";
         const isActiveChart = (typeof currentMarket !== "undefined" && typeof currentSymbol !== "undefined" && currentMarket === q.market && currentSymbol[q.market] === q.id) ? "is-chart-active" : "";
 
         // Intraday High-Low Position %
@@ -2941,6 +3049,9 @@
         } else if (q.extNote) {
           postHtml = `<strong>${q.extLabel || "動向："}</strong>${q.extNote}`;
         }
+
+        const isLiveSrc = q.source && q.source !== "基準快照";
+        const srcBadgeHtml = `<span class="q-src-badge ${isLiveSrc ? "" : "is-snap"}" title="報價來源：${q.source || "基準快照"}"><span class="q-src-dot"></span>${isLiveSrc ? q.source : "快照"}</span>`;
 
         return `
           <article class="quote-card ${cls} ${mktCardCls} ${spanCls} ${flashCls} ${isActiveChart}" data-quote-id="${q.id}">
@@ -2979,7 +3090,7 @@
             ${postHtml ? `<div class="q-post tabular">${postHtml}</div>` : ""}
 
             <div class="q-footer">
-              <span class="q-time">${q.time}</span>
+              <span class="q-time-wrap">${srcBadgeHtml}<span class="q-time">${q.time}</span></span>
               <div class="q-actions">
                 <button class="kline-jump-btn" type="button" onclick="jumpToChart('${q.market}','${q.id}')">📊 K線</button>
                 <a class="tv-link" href="${q.tvUrl}" target="_blank" rel="noopener noreferrer">TV ↗</a>
@@ -2988,6 +3099,7 @@
           </article>
         `;
       }).join("");
+      Object.keys(tickFlashMap).forEach((k) => delete tickFlashMap[k]);
     }
 
     function renderMacroStrip() {
@@ -3020,6 +3132,7 @@
         const idx = Number(historySelectEl.value);
         selectedHistoryIdx = isNaN(idx) ? 0 : idx;
         renderWatchlist();
+        if (selectedHistoryIdx > 0) fetchArchivePicksLive(selectedHistoryIdx);
       });
 
       if (watchLatestBtn) {
@@ -3086,7 +3199,9 @@
 
       watchEl.innerHTML = (entry.picks || []).map((p) => {
         const cnyesSym = (p.exchange === "TPEX" ? "TWO" : "TWS") + ":" + p.code + ":STOCK";
-        const live = liveQuoteCache[cnyesSym];
+        const twseSym = (p.exchange === "TPEX" ? "otc_" : "tse_") + p.code + ".tw";
+        const yahooSym = p.code + (p.exchange === "TPEX" ? ".TWO" : ".TW");
+        const live = liveQuoteCache[cnyesSym] || liveQuoteCache[twseSym] || liveQuoteCache[yahooSym];
         const tvUrl = `https://tw.tradingview.com/symbols/${p.exchange}-${p.code}/`;
 
         let quoteHtml = `<div class="watch-price" style="font-size:13.5px;color:var(--text-muted);">即時報價</div><div class="watch-pct text-flat">--</div>`;
@@ -3127,98 +3242,616 @@
     }
 
     // =========================================================================
-    // 5. 瀏覽器端即時抓取最新台美股報價（直接呼叫鉅亨網公開 CORS API）
+    // 5. 多源高頻即時報價引擎（TWSE/TPEX 官方 MIS ＋ Yahoo Finance v8 含美股盤前盤後 ＋ 鉅亨網分批）
+    //    採「最新時間戳優先（Freshest-Timestamp Wins）」仲裁，杜絕單點故障或舊快照覆蓋！
     // =========================================================================
-    function collectAllCnyesSymbols() {
+    const QUOTE_CORS_PROXIES = [
+      (u) => `https://corsproxy.io/?url=${encodeURIComponent(u)}`,
+      (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
+      (u) => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`
+    ];
+    let preferredProxyIdx = -1;
+    let quoteFetchInFlight = false;
+    let autoPollingEnabled = true;
+    let lastQuoteFetchAt = 0;
+
+    async function fetchJsonTimeout(url, timeoutMs = 5500) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { cache: "no-store", signal: ctrl.signal });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function fetchJsonViaProxies(targetUrl, validatorFn, timeoutMs = 5500) {
+      const tryOne = async (idx) => {
+        const data = await fetchJsonTimeout(QUOTE_CORS_PROXIES[idx](targetUrl), timeoutMs);
+        if (validatorFn && !validatorFn(data)) throw new Error("Invalid payload");
+        preferredProxyIdx = idx;
+        return data;
+      };
+
+      if (preferredProxyIdx >= 0 && preferredProxyIdx < QUOTE_CORS_PROXIES.length) {
+        try {
+          return await tryOne(preferredProxyIdx);
+        } catch (_) {
+          // Preferred proxy degraded; fall through to race remaining proxies
+        }
+      }
+
+      const indices = QUOTE_CORS_PROXIES.map((_, i) => i).filter((i) => i !== preferredProxyIdx);
+      const racers = indices.length ? indices : QUOTE_CORS_PROXIES.map((_, i) => i);
+      return await Promise.any(racers.map((i) => tryOne(i)));
+    }
+
+    function normalizeUnixSec(raw) {
+      const n = Number(raw || 0);
+      if (!isFinite(n) || n <= 0) return 0;
+      return n > 1e12 ? Math.floor(n / 1000) : Math.floor(n);
+    }
+
+    function shouldAcceptQuote(curTs, curPrio, inTs, inPrio) {
+      const cTs = Number(curTs || 0);
+      const cPrio = Number(curPrio || 0);
+      const iTs = Number(inTs || 0);
+      const iPrio = Number(inPrio || 0);
+      if (!cTs) return true;
+      if (iTs > cTs) return true;
+      if (iTs > 0 && Math.abs(iTs - cTs) <= 60 && iPrio >= cPrio) return true;
+      if (iTs === 0 && cPrio === 0) return true;
+      return false;
+    }
+
+    function storeLiveCache(keys, data) {
+      (keys || []).filter(Boolean).forEach((k) => {
+        const prev = liveQuoteCache[k];
+        if (!prev || shouldAcceptQuote(prev.ts, prev.priority, data.ts, data.priority)) {
+          liveQuoteCache[k] = data;
+        }
+      });
+    }
+
+    function applyQuoteToCore(q, incoming) {
+      if (!incoming || !isFinite(incoming.price) || incoming.price <= 0) return false;
+      if (!shouldAcceptQuote(q.quoteTs, q.sourcePriority, incoming.ts, incoming.priority)) {
+        // Still allow fresher extended-hours info (pre/post market) if regular timestamp matched
+        if (q.market === "US" && incoming.extTs && incoming.extTs > (q.extTs || 0) && incoming.postPrice != null) {
+          q.postPrice = incoming.postPrice;
+          q.postChg = incoming.postChg;
+          q.postPct = incoming.postPct;
+          q.postLabel = incoming.postLabel;
+          q.extTs = incoming.extTs;
+          return true;
+        }
+        return false;
+      }
+
+      const prevDisplayed = q.price;
+      if (isFinite(prevDisplayed) && prevDisplayed > 0 && Math.abs(incoming.price - prevDisplayed) > 1e-6) {
+        tickFlashMap[q.id] = incoming.price > prevDisplayed ? "up" : "down";
+      }
+
+      q.price = incoming.price;
+      q.change = incoming.change;
+      q.pct = incoming.pct;
+      if (isFinite(incoming.prev) && incoming.prev > 0) q.prev = incoming.prev;
+      if (isFinite(incoming.high) && incoming.high > 0) q.high = incoming.high;
+      if (isFinite(incoming.low) && incoming.low > 0) q.low = incoming.low;
+      if (incoming.ts) {
+        q.quoteTs = incoming.ts;
+        q.time = formatTSTFromUnix(incoming.ts, true);
+      }
+      if (incoming.source) q.source = incoming.source;
+      if (incoming.priority != null) q.sourcePriority = incoming.priority;
+      if (Array.isArray(incoming.sparkPts) && incoming.sparkPts.length >= 6) {
+        q.sparkPts = incoming.sparkPts;
+      }
+
+      if (q.market === "US") {
+        if (incoming.postPrice !== undefined && incoming.postPrice !== null) {
+          q.postPrice = incoming.postPrice;
+          q.postChg = incoming.postChg;
+          q.postPct = incoming.postPct;
+          q.postLabel = incoming.postLabel || "盤後即時：";
+          q.extTs = incoming.extTs || incoming.ts || 0;
+        } else if (incoming.inRegularSession) {
+          q.postPrice = null;
+          q.extLabel = "美股盤中即時：";
+          q.extNote = incoming.volume
+            ? `Regular LIVE · 量 ${fmtVol(incoming.volume)}`
+            : "Regular Session LIVE 即時成交";
+        }
+      }
+      return true;
+    }
+
+    function applyQuoteToMacro(m, incoming) {
+      if (!incoming || !isFinite(incoming.price) || incoming.price <= 0) return false;
+      if (!shouldAcceptQuote(m.quoteTs, m.sourcePriority, incoming.ts, incoming.priority)) return false;
+      m.price = incoming.price;
+      m.change = incoming.change;
+      m.pct = incoming.pct;
+      if (incoming.ts) m.quoteTs = incoming.ts;
+      if (incoming.priority != null) m.sourcePriority = incoming.priority;
+      return true;
+    }
+
+    function applyQuoteToWatch(w, incoming) {
+      if (!incoming || !isFinite(incoming.price) || incoming.price <= 0) return false;
+      if (!shouldAcceptQuote(w.quoteTs, w.sourcePriority, incoming.ts, incoming.priority)) return false;
+      w.price = incoming.price;
+      w.change = incoming.change;
+      w.pct = incoming.pct;
+      if (incoming.ts) w.quoteTs = incoming.ts;
+      if (incoming.priority != null) w.sourcePriority = incoming.priority;
+      return true;
+    }
+
+    // --- Provider 1: TWSE / TPEX Official Real-Time MIS API (5s exchange feed) ---
+    function parseTwseMisRow(row) {
+      if (!row || typeof row !== "object" || !row.c) return null;
+      const parseNum = (v) => {
+        if (v === null || v === undefined || v === "" || v === "-") return NaN;
+        const n = Number(String(v).replace(/,/g, ""));
+        return isFinite(n) && n > 0 ? n : NaN;
+      };
+      const firstBook = (s) => {
+        if (!s || typeof s !== "string") return NaN;
+        const parts = s.split("_").map(parseNum).filter((n) => isFinite(n));
+        return parts.length ? parts[0] : NaN;
+      };
+
+      const prev = parseNum(row.y);
+      let price = parseNum(row.z);
+      if (!isFinite(price)) price = parseNum(row.pz);
+      if (!isFinite(price)) {
+        const bid = firstBook(row.b);
+        const ask = firstBook(row.a);
+        if (isFinite(bid) && isFinite(ask)) price = Number(((bid + ask) / 2).toFixed(2));
+        else if (isFinite(bid)) price = bid;
+        else if (isFinite(ask)) price = ask;
+      }
+      if (!isFinite(price)) return null;
+
+      const basePrev = isFinite(prev) ? prev : price;
+      const change = Number((price - basePrev).toFixed(4));
+      const pct = basePrev > 0 ? Number(((change / basePrev) * 100).toFixed(2)) : 0;
+      const high = parseNum(row.h) || price;
+      const low = parseNum(row.l) || price;
+      const open = parseNum(row.o) || price;
+      const volume = parseNum(row.v) || 0;
+
+      let ts = normalizeUnixSec(row.tlong);
+      if (!ts && row.d && /^\d{8}$/.test(String(row.d)) && row.t && /^\d{2}:\d{2}:\d{2}$/.test(String(row.t))) {
+        const dStr = String(row.d);
+        const iso = `${dStr.slice(0, 4)}-${dStr.slice(4, 6)}-${dStr.slice(6, 8)}T${row.t}+08:00`;
+        ts = normalizeUnixSec(Date.parse(iso));
+      }
+
+      const ex = (row.ex || "tse").toLowerCase();
+      const ch = row.ch || `${row.c}.tw`;
+      const twseKey = `${ex}_${ch}`;
+      const cnyesKey = row.c === "t00"
+        ? "TWS:TSE01:INDEX"
+        : `${ex === "otc" ? "TWO" : "TWS"}:${row.c}:STOCK`;
+      const yahooKey = row.c === "t00"
+        ? "^TWII"
+        : `${row.c}.${ex === "otc" ? "TWO" : "TW"}`;
+
+      return {
+        keys: [twseKey, cnyesKey, yahooKey],
+        twseKey,
+        cnyesKey,
+        yahooKey,
+        price,
+        change,
+        pct,
+        prev: basePrev,
+        open,
+        high,
+        low,
+        volume,
+        ts,
+        source: ex === "otc" ? "TPEX 即時" : "TWSE 即時",
+        priority: 3
+      };
+    }
+
+    async function fetchTwseMisQuotes(channels) {
+      if (!channels || !channels.length) return [];
+      const uniq = Array.from(new Set(channels.filter(Boolean)));
+      const targetUrl = `https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch=${uniq.join("|")}&json=1&delay=0&_=${Date.now()}`;
+      const json = await fetchJsonViaProxies(
+        targetUrl,
+        (d) => d && Array.isArray(d.msgArray) && d.msgArray.length > 0,
+        5500
+      );
+      return (json.msgArray || []).map(parseTwseMisRow).filter(Boolean);
+    }
+
+    // --- Provider 2: Yahoo Finance v8 Real-Time Chart API (TW + US Regular/Pre/Post + ^TNX) ---
+    function parseYahooV8Chart(json, isUS = false) {
+      const result = json && json.chart && json.chart.result && json.chart.result[0];
+      if (!result || !result.meta) return null;
+      const meta = result.meta;
+      const regPrice = Number(meta.regularMarketPrice);
+      if (!isFinite(regPrice) || regPrice <= 0) return null;
+
+      const prevRaw = Number(meta.chartPreviousClose ?? meta.previousClose ?? regPrice);
+      const prev = isFinite(prevRaw) && prevRaw > 0 ? prevRaw : regPrice;
+      const change = Number((regPrice - prev).toFixed(4));
+      const pct = prev > 0 ? Number(((change / prev) * 100).toFixed(2)) : 0;
+      const high = Number(meta.regularMarketDayHigh ?? 0);
+      const low = Number(meta.regularMarketDayLow ?? 0);
+      const regTs = normalizeUnixSec(meta.regularMarketTime);
+      const volume = Number(meta.regularMarketVolume ?? 0);
+
+      // Build intraday sparkline & detect freshest pre/post tick from 1m bars
+      const tsArr = Array.isArray(result.timestamp) ? result.timestamp : [];
+      const q0 = result.indicators && result.indicators.quote && result.indicators.quote[0];
+      const closes = q0 && Array.isArray(q0.close) ? q0.close : [];
+      const validCloses = [];
+      let lastBarTs = 0;
+      let lastBarClose = NaN;
+      for (let i = 0; i < closes.length; i++) {
+        const c = Number(closes[i]);
+        if (isFinite(c) && c > 0) {
+          validCloses.push(c);
+          if (tsArr[i]) {
+            lastBarTs = normalizeUnixSec(tsArr[i]);
+            lastBarClose = c;
+          }
+        }
+      }
+
+      let sparkPts = null;
+      if (validCloses.length >= 6) {
+        const maxPts = 24;
+        if (validCloses.length <= maxPts) {
+          sparkPts = validCloses;
+        } else {
+          sparkPts = [];
+          const step = (validCloses.length - 1) / (maxPts - 1);
+          for (let i = 0; i < maxPts; i++) {
+            sparkPts.push(validCloses[Math.round(i * step)]);
+          }
+        }
+      }
+
+      let postPrice = undefined;
+      let postChg = undefined;
+      let postPct = undefined;
+      let postLabel = undefined;
+      let extTs = 0;
+      let inRegularSession = false;
+
+      if (isUS) {
+        const nowSec = Math.floor(Date.now() / 1000);
+        const tp = meta.currentTradingPeriod || {};
+        const preStart = normalizeUnixSec(tp.pre && tp.pre.start);
+        const regStart = normalizeUnixSec(tp.regular && tp.regular.start);
+        const regEnd = normalizeUnixSec(tp.regular && tp.regular.end);
+        const postEnd = normalizeUnixSec(tp.post && tp.post.end);
+
+        if (regStart && regEnd && nowSec >= regStart && nowSec <= regEnd) {
+          inRegularSession = true;
+        }
+
+        const metaPostPrice = Number(meta.postMarketPrice);
+        const metaPrePrice = Number(meta.preMarketPrice);
+        if (isFinite(metaPostPrice) && metaPostPrice > 0 && !inRegularSession) {
+          postPrice = metaPostPrice;
+          extTs = normalizeUnixSec(meta.postMarketTime) || lastBarTs || regTs;
+          postChg = Number((postPrice - regPrice).toFixed(4));
+          postPct = regPrice > 0 ? Number(((postChg / regPrice) * 100).toFixed(2)) : 0;
+          postLabel = `盤後即時 (${formatETFromUnix(extTs)} ET)：`;
+        } else if (isFinite(metaPrePrice) && metaPrePrice > 0 && preStart && regStart && nowSec < regStart) {
+          postPrice = metaPrePrice;
+          extTs = normalizeUnixSec(meta.preMarketTime) || lastBarTs || regTs;
+          postChg = Number((postPrice - regPrice).toFixed(4));
+          postPct = regPrice > 0 ? Number(((postChg / regPrice) * 100).toFixed(2)) : 0;
+          postLabel = `盤前即時 (${formatETFromUnix(extTs)} ET)：`;
+        } else if (regEnd && lastBarTs > regEnd && isFinite(lastBarClose) && !inRegularSession && (!postEnd || lastBarTs <= postEnd + 3600)) {
+          postPrice = lastBarClose;
+          extTs = lastBarTs;
+          postChg = Number((postPrice - regPrice).toFixed(4));
+          postPct = regPrice > 0 ? Number(((postChg / regPrice) * 100).toFixed(2)) : 0;
+          postLabel = `盤後即時 (${formatETFromUnix(extTs)} ET)：`;
+        } else if (preStart && regStart && nowSec >= preStart && nowSec < regStart && lastBarTs >= preStart && lastBarTs < regStart && isFinite(lastBarClose)) {
+          postPrice = lastBarClose;
+          extTs = lastBarTs;
+          postChg = Number((postPrice - regPrice).toFixed(4));
+          postPct = regPrice > 0 ? Number(((postChg / regPrice) * 100).toFixed(2)) : 0;
+          postLabel = `盤前即時 (${formatETFromUnix(extTs)} ET)：`;
+        }
+      }
+
+      const effectiveTs = Math.max(regTs || 0, extTs || 0);
+      return {
+        symbol: meta.symbol,
+        price: regPrice,
+        change,
+        pct,
+        prev,
+        high: high || regPrice,
+        low: low || regPrice,
+        volume,
+        ts: effectiveTs,
+        extTs,
+        postPrice,
+        postChg,
+        postPct,
+        postLabel,
+        inRegularSession,
+        sparkPts,
+        source: "Yahoo 即時",
+        priority: 2
+      };
+    }
+
+    async function fetchYahooQuote(yahooSym, isUS = false) {
+      const target1 = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(yahooSym)}?interval=1m&range=1d&includePrePost=true&_=${Date.now()}`;
+      try {
+        const json = await fetchJsonViaProxies(
+          target1,
+          (d) => d && d.chart && Array.isArray(d.chart.result) && d.chart.result[0] && d.chart.result[0].meta,
+          5500
+        );
+        return parseYahooV8Chart(json, isUS);
+      } catch (_) {
+        const target2 = `https://query2.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(yahooSym)}?interval=1m&range=1d&includePrePost=true&_=${Date.now()}`;
+        const json = await fetchJsonViaProxies(
+          target2,
+          (d) => d && d.chart && Array.isArray(d.chart.result) && d.chart.result[0] && d.chart.result[0].meta,
+          5500
+        );
+        return parseYahooV8Chart(json, isUS);
+      }
+    }
+
+    // --- Provider 3: Chunked Direct cnyes API (no proxy required, isolated batches) ---
+    function parseCnyesRow(row) {
+      if (!row || typeof row !== "object" || !row["0"]) return null;
+      const sym = row["0"];
+      const price = Number(row["6"]);
+      if (!isFinite(price) || price <= 0) return null;
+      const change = Number(row["11"] ?? 0);
+      const pct = Number(row["56"] ?? 0);
+      const prev = Number(row["21"] ?? (price - change));
+      const high = Number(row["12"] ?? 0);
+      const low = Number(row["13"] ?? 0);
+      const ts = normalizeUnixSec(row["200007"]);
+      return {
+        cnyesKey: sym,
+        price,
+        change,
+        pct,
+        prev,
+        high,
+        low,
+        ts,
+        source: "鉅亨即時",
+        priority: 1
+      };
+    }
+
+    async function fetchCnyesQuotesChunked(symbols, chunkSize = 8) {
+      const uniq = Array.from(new Set((symbols || []).filter(Boolean)));
+      const chunks = [];
+      for (let i = 0; i < uniq.length; i += chunkSize) {
+        chunks.push(uniq.slice(i, i + chunkSize));
+      }
+      const results = await Promise.allSettled(
+        chunks.map((chunk) =>
+          fetchJsonTimeout(
+            `https://ws.api.cnyes.com/ws/api/v1/quote/quotes/${chunk.join(",")}?_=${Date.now()}`,
+            5000
+          )
+        )
+      );
+      const parsed = [];
+      results.forEach((r) => {
+        if (r.status === "fulfilled" && r.value && Array.isArray(r.value.data)) {
+          r.value.data.forEach((row) => {
+            const p = parseCnyesRow(row);
+            if (p) parsed.push(p);
+          });
+        }
+      });
+      return parsed;
+    }
+
+    function collectActiveCnyesSymbols() {
       const set = new Set();
       CORE_QUOTES.forEach((q) => { if (q.cnyes) set.add(q.cnyes); });
       MACRO_ITEMS.forEach((m) => { if (m.cnyes) set.add(m.cnyes); });
       WATCHLIST.forEach((w) => { if (w.cnyes) set.add(w.cnyes); });
-      RECOMMENDATION_HISTORY.forEach((day) => {
-        day.picks.forEach((p) => {
+      if (selectedHistoryIdx > 0 && RECOMMENDATION_HISTORY[selectedHistoryIdx]) {
+        (RECOMMENDATION_HISTORY[selectedHistoryIdx].picks || []).forEach((p) => {
           set.add((p.exchange === "TPEX" ? "TWO" : "TWS") + ":" + p.code + ":STOCK");
         });
-      });
+      }
       return Array.from(set);
     }
 
+    function collectActiveTwseChannels() {
+      const set = new Set();
+      CORE_QUOTES.forEach((q) => { if (q.twse) set.add(q.twse); });
+      WATCHLIST.forEach((w) => { if (w.twse) set.add(w.twse); });
+      if (selectedHistoryIdx > 0 && RECOMMENDATION_HISTORY[selectedHistoryIdx]) {
+        (RECOMMENDATION_HISTORY[selectedHistoryIdx].picks || []).forEach((p) => {
+          set.add((p.exchange === "TPEX" ? "otc_" : "tse_") + p.code + ".tw");
+        });
+      }
+      return Array.from(set);
+    }
+
+    async function fetchArchivePicksLive(idx) {
+      const entry = RECOMMENDATION_HISTORY[idx];
+      if (!entry || !entry.picks || !entry.picks.length) return;
+      const twseCh = entry.picks.map((p) => (p.exchange === "TPEX" ? "otc_" : "tse_") + p.code + ".tw");
+      const cnyesSyms = entry.picks.map((p) => (p.exchange === "TPEX" ? "TWO" : "TWS") + ":" + p.code + ":STOCK");
+      const [misRes, cnyesRes] = await Promise.allSettled([
+        fetchTwseMisQuotes(twseCh),
+        fetchCnyesQuotesChunked(cnyesSyms, 6)
+      ]);
+      let changed = false;
+      if (misRes.status === "fulfilled") {
+        misRes.value.forEach((d) => { storeLiveCache(d.keys, d); changed = true; });
+      }
+      if (cnyesRes.status === "fulfilled") {
+        cnyesRes.value.forEach((d) => { storeLiveCache([d.cnyesKey], d); changed = true; });
+      }
+      if (changed && selectedHistoryIdx === idx) renderWatchlist();
+    }
+
     async function fetchLiveQuotes(isManual = false) {
+      if (quoteFetchInFlight && !isManual) return;
+      quoteFetchInFlight = true;
+      lastQuoteFetchAt = Date.now();
+
       const syncDot = document.getElementById("live-sync-dot");
       const syncText = document.getElementById("live-sync-text");
       syncDot.className = "live-dot-sm loading";
-      syncText.textContent = "即時抓取報價中...";
+      syncText.textContent = "同步台美股即時報價...";
 
-      const symbols = collectAllCnyesSymbols();
-      const url = `https://ws.api.cnyes.com/ws/api/v1/quote/quotes/${symbols.join(",")}`;
+      const updatedSymbols = new Set();
+      const activeSources = new Set();
 
-      try {
-        const res = await fetch(url, { cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const json = await res.json();
-        const rows = json.data || [];
-        let updatedCount = 0;
-
-        rows.forEach((row) => {
-          if (!row || typeof row !== "object" || !row["0"]) return;
-          const sym = row["0"];
-          const price = Number(row["6"]);
-          if (!isFinite(price) || price <= 0) return;
-          const change = Number(row["11"] ?? 0);
-          const pct = Number(row["56"] ?? 0);
-          const prev = Number(row["21"] ?? (price - change));
-          const high = Number(row["12"] ?? 0);
-          const low = Number(row["13"] ?? 0);
-          const ts = Number(row["200007"] ?? 0);
-
-          liveQuoteCache[sym] = { price, change, pct, prev, high, low, ts };
-          updatedCount++;
-        });
-
-        CORE_QUOTES.forEach((q) => {
-          if (!q.cnyes) return;
-          const d = liveQuoteCache[q.cnyes];
-          if (!d) return;
-          q.price = d.price;
-          q.change = d.change;
-          q.pct = d.pct;
-          q.prev = d.prev;
-          q.high = d.high;
-          q.low = d.low;
-          if (d.ts) q.time = formatTSTFromUnix(d.ts);
-        });
-
-        MACRO_ITEMS.forEach((m) => {
-          if (!m.cnyes) return;
-          const d = liveQuoteCache[m.cnyes];
-          if (!d) return;
-          m.price = d.price;
-          m.change = d.change;
-          m.pct = d.pct;
-        });
-
-        WATCHLIST.forEach((w) => {
-          if (!w.cnyes) return;
-          const d = liveQuoteCache[w.cnyes];
-          if (!d) return;
-          w.price = d.price;
-          w.change = d.change;
-          w.pct = d.pct;
-        });
-
-        renderCoreQuotes(isManual);
+      const applyBatchAndRender = (flashFlag = false) => {
+        renderCoreQuotes(flashFlag);
         renderMacroStrip();
         renderWatchlist();
         renderSymbolBar();
+      };
+
+      const dispatchIncoming = (incoming, keys) => {
+        if (!incoming) return;
+        storeLiveCache(keys, incoming);
+        let hit = false;
+        CORE_QUOTES.forEach((q) => {
+          if (keys.includes(q.twse) || keys.includes(q.yahoo) || keys.includes(q.cnyes)) {
+            if (applyQuoteToCore(q, incoming)) {
+              updatedSymbols.add(q.id);
+              hit = true;
+            }
+          }
+        });
+        MACRO_ITEMS.forEach((m) => {
+          if (keys.includes(m.yahoo) || keys.includes(m.cnyes)) {
+            if (applyQuoteToMacro(m, incoming)) {
+              updatedSymbols.add(m.yahoo || m.cnyes);
+              hit = true;
+            }
+          }
+        });
+        WATCHLIST.forEach((w) => {
+          if (keys.includes(w.twse) || keys.includes(w.yahoo) || keys.includes(w.cnyes)) {
+            if (applyQuoteToWatch(w, incoming)) {
+              updatedSymbols.add(w.id);
+              hit = true;
+            }
+          }
+        });
+        if (hit && incoming.source) activeSources.add(incoming.source);
+      };
+
+      // Task A: Official TWSE/TPEX MIS real-time quotes (1 single batch request for all TW symbols)
+      const taskTwse = fetchTwseMisQuotes(collectActiveTwseChannels())
+        .then((rows) => {
+          if (!rows.length) return;
+          rows.forEach((d) => dispatchIncoming(d, d.keys));
+          applyBatchAndRender(false);
+        })
+        .catch((err) => console.warn("TWSE MIS tier skipped:", err));
+
+      // Task B: Chunked Direct cnyes CORS API (fast direct browser fetch, isolated small batches)
+      const taskCnyes = fetchCnyesQuotesChunked(collectActiveCnyesSymbols(), 8)
+        .then((rows) => {
+          if (!rows.length) return;
+          rows.forEach((d) => dispatchIncoming(d, [d.cnyesKey]));
+          applyBatchAndRender(false);
+        })
+        .catch((err) => console.warn("cnyes chunked tier skipped:", err));
+
+      // Task C: Yahoo Finance v8 Real-Time (US Core + Pre/Post, TW Core backup, Macro incl. ^TNX, Watchlist)
+      const yahooCoreJobs = CORE_QUOTES.filter((q) => q.yahoo).map((q) => ({
+        sym: q.yahoo,
+        isUS: q.market === "US",
+        keys: [q.yahoo, q.cnyes, q.twse]
+      }));
+      const yahooMacroJobs = MACRO_ITEMS.filter((m) => m.yahoo).map((m) => ({
+        sym: m.yahoo,
+        isUS: !["TWD=X"].includes(m.yahoo),
+        keys: [m.yahoo, m.cnyes]
+      }));
+      const yahooWatchJobs = WATCHLIST.filter((w) => w.yahoo).map((w) => ({
+        sym: w.yahoo,
+        isUS: false,
+        keys: [w.yahoo, w.cnyes, w.twse]
+      }));
+
+      const taskYahoo = (async () => {
+        // Priority 1: Core 7 quotes (US & TW) in parallel
+        const coreRes = await Promise.allSettled(
+          yahooCoreJobs.map((j) => fetchYahooQuote(j.sym, j.isUS).then((d) => ({ j, d })))
+        );
+        let anyCore = false;
+        coreRes.forEach((r) => {
+          if (r.status === "fulfilled" && r.value.d) {
+            dispatchIncoming(r.value.d, r.value.j.keys);
+            anyCore = true;
+          }
+        });
+        if (anyCore) applyBatchAndRender(false);
+
+        // Priority 2: Macro 7 (incl. ^TNX) + Watchlist 3 in parallel
+        const restJobs = [...yahooMacroJobs, ...yahooWatchJobs];
+        const restRes = await Promise.allSettled(
+          restJobs.map((j) => fetchYahooQuote(j.sym, j.isUS).then((d) => ({ j, d })))
+        );
+        let anyRest = false;
+        restRes.forEach((r) => {
+          if (r.status === "fulfilled" && r.value.d) {
+            dispatchIncoming(r.value.d, r.value.j.keys);
+            anyRest = true;
+          }
+        });
+        if (anyRest) applyBatchAndRender(false);
+      })().catch((err) => console.warn("Yahoo v8 tier skipped:", err));
+
+      try {
+        await Promise.allSettled([taskTwse, taskCnyes, taskYahoo]);
+        applyBatchAndRender(isManual);
 
         const clock = nowTSTClock();
-        syncDot.className = "live-dot-sm";
-        syncText.textContent = `即時報價 ${clock}`;
-        document.getElementById("macro-updated-note").textContent = `即時同步完成 (${clock} TST｜共更新 ${updatedCount} 檔)`;
-        if (isManual) showToast(`✓ 即時報價已更新 (${updatedCount} 檔)`);
-      } catch (err) {
-        console.warn("Live quote fetch fallback:", err);
-        syncDot.className = "live-dot-sm offline";
-        syncText.textContent = "基準快照（點更新重試）";
+        const session = detectActiveMarket();
+        const intervalTag = autoPollingEnabled ? (session.isOpen ? "15s" : "90s") : "已暫停";
+
+        if (updatedSymbols.size > 0) {
+          const srcSummary = Array.from(activeSources).join(" + ") || "多源即時";
+          syncDot.className = autoPollingEnabled ? "live-dot-sm" : "live-dot-sm offline";
+          syncText.textContent = `即時報價 ${clock} · ${intervalTag}`;
+          document.getElementById("macro-updated-note").textContent =
+            `即時同步完成 (${clock} TST｜${srcSummary}｜更新 ${updatedSymbols.size} 檔)`;
+          if (isManual) showToast(`✓ 即時報價已更新 (${updatedSymbols.size} 檔｜${srcSummary})`);
+          // Keep active TW daily K-line synced with latest live quote
+          if (currentMarket === "TW" && currentTWInterval === "D" && lwChart) {
+            syncLiveBarToTWChart();
+          }
+        } else {
+          syncDot.className = "live-dot-sm offline";
+          syncText.textContent = `基準快照 ${clock}（點更新重試）`;
+          document.getElementById("macro-updated-note").textContent =
+            `目前顯示 12/24 基準快照（網路或代理忙碌，將自動重試）`;
+          if (isManual) showToast("⚠ 即時來源暫忙，保留 12/24 基準快照");
+        }
+      } finally {
+        quoteFetchInFlight = false;
       }
     }
 
@@ -3457,22 +4090,26 @@
       const us = getZonedTimeParts("America/New_York");
       const isWeekday = (d) => ["Mon", "Tue", "Wed", "Thu", "Fri"].includes(d);
 
-      const twRegularOpen = isWeekday(tw.weekday) && tw.mins >= 9 * 60 && tw.mins <= 13 * 60 + 30;
+      const twPreOpen = isWeekday(tw.weekday) && tw.mins >= 8 * 60 + 30 && tw.mins < 9 * 60;
+      const twRegularOpen = isWeekday(tw.weekday) && tw.mins >= 9 * 60 && tw.mins <= 13 * 60 + 35;
       const usRegularOpen = isWeekday(us.weekday) && us.mins >= 9 * 60 + 30 && us.mins <= 16 * 60;
       const usPreOpen = isWeekday(us.weekday) && us.mins >= 4 * 60 && us.mins < 9 * 60 + 30;
       const usPostOpen = isWeekday(us.weekday) && us.mins > 16 * 60 && us.mins <= 20 * 60;
 
       if (twRegularOpen) {
-        return { market: "TW", dot: "live", text: `台股開盤中 (${tw.hhmm} TST)｜已自動切換台股`, isOpen: true };
+        return { market: "TW", dot: "live", text: `台股開盤中 (${tw.hhmm} TST)｜15s 即時輪詢`, isOpen: true };
+      }
+      if (twPreOpen) {
+        return { market: "TW", dot: "ext", text: `台股盤前試撮 (${tw.hhmm} TST)｜15s 即時輪詢`, isOpen: true };
       }
       if (usRegularOpen) {
-        return { market: "US", dot: "live", text: `美股開盤中 (${us.hhmm} ET / ${tw.hhmm} TST)｜已自動切換美股`, isOpen: true };
+        return { market: "US", dot: "live", text: `美股開盤中 (${us.hhmm} ET / ${tw.hhmm} TST)｜15s 即時輪詢`, isOpen: true };
       }
       if (usPreOpen) {
-        return { market: "US", dot: "ext", text: `美股盤前交易 (${us.hhmm} ET)｜預設顯示美股`, isOpen: true };
+        return { market: "US", dot: "ext", text: `美股盤前交易 (${us.hhmm} ET)｜15s 即時輪詢`, isOpen: true };
       }
       if (usPostOpen) {
-        return { market: "US", dot: "ext", text: `美股盤後交易 (${us.hhmm} ET)｜預設顯示美股`, isOpen: true };
+        return { market: "US", dot: "ext", text: `美股盤後交易 (${us.hhmm} ET)｜15s 即時輪詢`, isOpen: true };
       }
       const preferTW = tw.mins >= 8 * 60 && tw.mins < 16 * 60;
       return {
@@ -3488,6 +4125,10 @@
     let currentTWInterval = "D";
     let currentUSInterval = "15";
     let lwChart = null;
+    let lwCandleSeries = null;
+    let lwActiveBars = [];
+    let lwActiveSymMeta = null;
+    let lwUpdateHudFn = null;
     let lwResizeObserver = null;
     const twKlineCache = {};
 
@@ -3541,7 +4182,8 @@
     }
 
     function lookupSymbolPct(item) {
-      if (item.cnyes && liveQuoteCache[item.cnyes]) return liveQuoteCache[item.cnyes].pct;
+      const live = (item.cnyes && liveQuoteCache[item.cnyes]) || (item.yahoo && liveQuoteCache[item.yahoo]);
+      if (live && isFinite(live.pct)) return live.pct;
       const cq = CORE_QUOTES.find((x) => x.id === item.id || x.cnyes === item.cnyes);
       if (cq) return cq.pct;
       const wq = WATCHLIST.find((x) => x.id === item.id || x.cnyes === item.cnyes);
@@ -3663,10 +4305,102 @@
       if (found) chartTvExtEl.href = found.tvUrl;
     }
 
+    function mergeLiveQuoteIntoDailyBars(bars, symMeta) {
+      if (!bars.length || !symMeta) return bars;
+      const live = (symMeta.cnyes && liveQuoteCache[symMeta.cnyes]) ||
+        (symMeta.yahoo && liveQuoteCache[symMeta.yahoo]) ||
+        CORE_QUOTES.find((x) => x.id === symMeta.id);
+      if (!live || !isFinite(live.price) || live.price <= 0) return bars;
+      const liveTs = live.ts || live.quoteTs || 0;
+      if (!liveTs) return bars;
+      const liveDate = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Taipei",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      }).format(new Date(liveTs * 1000));
+
+      const out = bars.slice();
+      const last = out[out.length - 1];
+      if (!last || typeof last.time !== "string") return out;
+
+      if (last.time === liveDate) {
+        out[out.length - 1] = {
+          ...last,
+          high: Math.max(last.high, live.high || live.price, live.price),
+          low: Math.min(last.low, live.low || live.price, live.price),
+          close: live.price
+        };
+      } else if (liveDate > last.time) {
+        out.push({
+          time: liveDate,
+          open: live.open || live.prev || live.price,
+          high: Math.max(live.high || live.price, live.price),
+          low: Math.min(live.low || live.price, live.price),
+          close: live.price,
+          volume: live.volume || 0
+        });
+      }
+      return out;
+    }
+
+    function syncLiveBarToTWChart() {
+      if (!lwCandleSeries || !lwActiveBars.length || !lwActiveSymMeta || currentTWInterval !== "D") return;
+      const merged = mergeLiveQuoteIntoDailyBars(lwActiveBars, lwActiveSymMeta);
+      const latest = merged[merged.length - 1];
+      if (!latest) return;
+      lwActiveBars = merged;
+      try {
+        lwCandleSeries.update({
+          time: latest.time,
+          open: latest.open,
+          high: latest.high,
+          low: latest.low,
+          close: latest.close
+        });
+        if (lwUpdateHudFn) lwUpdateHudFn(latest);
+      } catch (_) {}
+    }
+
+    async function fetchYahooTWCandles(yahooSym, resolution) {
+      const interval = resolution === "5" ? "5m" : resolution === "60" ? "60m" : resolution === "W" ? "1wk" : "1d";
+      const range = resolution === "5" ? "5d" : resolution === "60" ? "1mo" : resolution === "W" ? "1y" : "6mo";
+      const targetUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(yahooSym)}?interval=${interval}&range=${range}&_=${Date.now()}`;
+      const json = await fetchJsonViaProxies(
+        targetUrl,
+        (d) => d && d.chart && Array.isArray(d.chart.result) && d.chart.result[0] && Array.isArray(d.chart.result[0].timestamp),
+        6000
+      );
+      const res0 = json.chart.result[0];
+      const tArr = res0.timestamp || [];
+      const q0 = (res0.indicators && res0.indicators.quote && res0.indicators.quote[0]) || {};
+      const oArr = q0.open || [], hArr = q0.high || [], lArr = q0.low || [], cArr = q0.close || [], vArr = q0.volume || [];
+      const uniq = [];
+      const seenT = new Set();
+      for (let i = 0; i < tArr.length; i++) {
+        const o = Number(oArr[i]), h = Number(hArr[i]), l = Number(lArr[i]), c = Number(cArr[i]);
+        const v = Number(vArr[i] || 0);
+        if (!isFinite(o) || !isFinite(c) || o <= 0 || c <= 0) continue;
+        let timeVal;
+        if (resolution === "5" || resolution === "60") {
+          timeVal = Number(tArr[i]) + 8 * 3600;
+        } else {
+          const dt = new Date((Number(tArr[i]) + 8 * 3600) * 1000);
+          timeVal = dt.toISOString().slice(0, 10);
+        }
+        if (!seenT.has(timeVal)) {
+          seenT.add(timeVal);
+          uniq.push({ time: timeVal, open: o, high: isFinite(h) ? h : Math.max(o, c), low: isFinite(l) ? l : Math.min(o, c), close: c, volume: v });
+        }
+      }
+      if (!uniq.length) throw new Error("Empty Yahoo bars");
+      return uniq;
+    }
+
     async function fetchLiveTWCandles(symMeta, resolution) {
       const cacheKey = `${symMeta.cnyes}_${resolution}`;
       if (twKlineCache[cacheKey] && (Date.now() - twKlineCache[cacheKey].fetchedAt < 45000)) {
-        return twKlineCache[cacheKey].bars;
+        return resolution === "D" ? mergeLiveQuoteIntoDailyBars(twKlineCache[cacheKey].bars, symMeta) : twKlineCache[cacheKey].bars;
       }
       const now = Math.floor(Date.now() / 1000);
       const lookbackDays = resolution === "5" ? 5 : resolution === "60" ? 30 : resolution === "W" ? 365 : 185;
@@ -3674,9 +4408,7 @@
       const url = `https://ws.api.cnyes.com/ws/api/v1/charting/history?symbol=${encodeURIComponent(symMeta.cnyes)}&resolution=${resolution}&from=${now}&to=${toTs}`;
 
       try {
-        const res = await fetch(url, { cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const json = await res.json();
+        const json = await fetchJsonTimeout(url, 5500);
         const d = json.data || {};
         const tArr = d.t || [];
         if (!tArr.length) throw new Error("Empty bars");
@@ -3704,11 +4436,22 @@
           }
         });
         twKlineCache[cacheKey] = { fetchedAt: Date.now(), bars: uniq };
-        return uniq;
+        return resolution === "D" ? mergeLiveQuoteIntoDailyBars(uniq, symMeta) : uniq;
       } catch (err) {
-        console.warn("Live TW K-line fetch failed, using fallback:", err);
+        console.warn("cnyes TW K-line failed, trying Yahoo v8:", err);
+        const yahooSym = symMeta.yahoo || symMeta.id;
+        if (yahooSym) {
+          try {
+            const yBars = await fetchYahooTWCandles(yahooSym, resolution);
+            twKlineCache[cacheKey] = { fetchedAt: Date.now(), bars: yBars };
+            return resolution === "D" ? mergeLiveQuoteIntoDailyBars(yBars, symMeta) : yBars;
+          } catch (yErr) {
+            console.warn("Yahoo TW K-line fallback failed:", yErr);
+          }
+        }
         const fb = FALLBACK_TW_CANDLES[symMeta.id];
-        return (fb && (fb[resolution] || fb.D)) || [];
+        const fbBars = (fb && (fb[resolution] || fb.D)) || [];
+        return resolution === "D" ? mergeLiveQuoteIntoDailyBars(fbBars, symMeta) : fbBars;
       }
     }
 
@@ -3728,10 +4471,14 @@
 
       if (lwResizeObserver) { lwResizeObserver.disconnect(); lwResizeObserver = null; }
       if (lwChart) { lwChart.remove(); lwChart = null; }
+      lwCandleSeries = null;
+      lwActiveBars = [];
+      lwActiveSymMeta = null;
+      lwUpdateHudFn = null;
       twContainer.innerHTML = "";
 
       if (!bars.length || typeof LightweightCharts === "undefined") {
-        twContainer.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;padding:20px;text-align:center;color:#94a3b8;font-size:14px;">此標的暫無離線備援 K 線；聯網開啟將自動從鉅亨網 API 載入 ${symMeta.label} 日K／60分K，或點右上角 TradingView 查看 ↗</div>`;
+        twContainer.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;padding:20px;text-align:center;color:#94a3b8;font-size:14px;">此標的暫無離線備援 K 線；聯網開啟將自動從鉅亨網／Yahoo API 載入 ${symMeta.label} 日K／60分K，或點右上角 TradingView 查看 ↗</div>`;
         return;
       }
 
@@ -3773,6 +4520,9 @@
       candleSeries.setData(bars.map((b) => ({
         time: b.time, open: b.open, high: b.high, low: b.low, close: b.close
       })));
+      lwCandleSeries = candleSeries;
+      lwActiveBars = bars;
+      lwActiveSymMeta = symMeta;
 
       const barByTime = new Map();
       bars.forEach((b) => barByTime.set(String(b.time), b));
@@ -3836,10 +4586,11 @@
           ${ma20Val !== undefined ? `<span class="ma20-lbl">MA20 ${fmtNum(ma20Val, digits)}</span>` : ""}
         `;
       };
+      lwUpdateHudFn = updateHudBar;
 
       updateHudBar(bars[bars.length - 1]);
       lwChart.subscribeCrosshairMove((param) => {
-        if (!param || !param.seriesData) { updateHudBar(bars[bars.length - 1]); return; }
+        if (!param || !param.seriesData) { updateHudBar(lwActiveBars[lwActiveBars.length - 1] || bars[bars.length - 1]); return; }
         const d = param.seriesData.get(candleSeries);
         if (d) updateHudBar(d);
       });
@@ -3855,6 +4606,10 @@
     function renderUSChart() {
       if (lwResizeObserver) { lwResizeObserver.disconnect(); lwResizeObserver = null; }
       if (lwChart) { lwChart.remove(); lwChart = null; }
+      lwCandleSeries = null;
+      lwActiveBars = [];
+      lwActiveSymMeta = null;
+      lwUpdateHudFn = null;
       twContainer.classList.add("hidden");
       twContainer.innerHTML = "";
       usContainer.classList.remove("hidden");
@@ -3940,18 +4695,21 @@
     };
 
     window.openDynamicTWChart = function(code, name, exchange = "TWSE") {
-      const symId = `${code}.TW`;
-      if (!CHART_SYMBOLS.TW.some((x) => x.id === symId)) {
+      const symId = `${code}.${exchange === "TPEX" ? "TWO" : "TW"}`;
+      const altId = `${code}.TW`;
+      const existing = CHART_SYMBOLS.TW.find((x) => x.id === symId || x.id === altId);
+      if (!existing) {
         CHART_SYMBOLS.TW.push({
-          id: symId,
+          id: altId,
           cnyes: `${exchange === "TPEX" ? "TWO" : "TWS"}:${code}:STOCK`,
+          yahoo: symId,
           label: name || code,
           tag: code,
           group: "history",
           tvUrl: `https://tw.tradingview.com/symbols/${exchange}-${code}/`
         });
       }
-      window.jumpToChart("TW", symId);
+      window.jumpToChart("TW", existing ? existing.id : altId);
     };
 
     tabTW.addEventListener("click", () => switchMarket("TW"));
@@ -4232,23 +4990,49 @@
     fetchLiveQuotes(false);
     fetchLiveNews();
 
-    // 切回分頁時（例如放隔夜未關閉的分頁）自動檢查是否有新版早報
+    // 點擊即時狀態膠囊可暫停／恢復自動高頻輪詢
+    const liveSyncPill = document.getElementById("live-sync-pill");
+    if (liveSyncPill) {
+      liveSyncPill.addEventListener("click", () => {
+        autoPollingEnabled = !autoPollingEnabled;
+        const dot = document.getElementById("live-sync-dot");
+        const txt = document.getElementById("live-sync-text");
+        if (autoPollingEnabled) {
+          showToast("▶ 已恢復台美股即時自動輪詢（開盤 15s）");
+          fetchLiveQuotes(false);
+        } else {
+          if (dot) dot.className = "live-dot-sm offline";
+          if (txt) txt.textContent = `自動輪詢已暫停（點擊恢復）`;
+          showToast("⏸ 已暫停自動輪詢（可點擊恢復或按 R 手動更新）");
+        }
+      });
+    }
+
+    // 切回分頁時（例如放隔夜或切換視窗回來）立即檢查新版早報並同步最新台美股即時報價
     let lastFreshCheckAt = Date.now();
     document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible" && window.__MB_CACHE_BUSTER__) {
+      if (document.visibilityState === "visible") {
         const now = Date.now();
-        if (now - lastFreshCheckAt > 60000) {
+        if (window.__MB_CACHE_BUSTER__ && now - lastFreshCheckAt > 60000) {
           lastFreshCheckAt = now;
           window.__MB_CACHE_BUSTER__.checkFreshness();
+        }
+        if (autoPollingEnabled && now - lastQuoteFetchAt > 15000) {
+          updateSessionBadge();
+          fetchLiveQuotes(false);
         }
       }
     });
 
-    // 開盤期間每 60 秒自動刷新一次報價
+    // 自適應高頻即時輪詢：台／美開盤與盤前後每 15 秒更新；休市期間每 90 秒同步一次（背景分頁自動休眠）
     setInterval(() => {
       const s = updateSessionBadge();
-      if (s.isOpen) fetchLiveQuotes(false);
-    }, 60000);
+      if (!autoPollingEnabled || document.visibilityState !== "visible") return;
+      const minIntervalMs = s.isOpen ? 15000 : 90000;
+      if (Date.now() - lastQuoteFetchAt >= minIntervalMs - 500) {
+        fetchLiveQuotes(false);
+      }
+    }, 15000);
 
     // === Scroll-Spy Quick Nav ===
     const navLinks = Array.from(document.querySelectorAll(".quick-nav a"));
